@@ -5,7 +5,7 @@
 Zero dependencies · Intel & Apple Silicon · macOS 12–27+ · Built for **humans** and **AI coding agents** (Claude Code, Codex, Cursor, Antigravity).
 
 <p>
-  <a href="https://github.com/bleshs/mac-tune/releases/latest"><img src="https://img.shields.io/github/v/release/bleshs/mac-tune?sort=semver&color=2ea043" alt="Latest Release"></a>
+  <a href="https://github.com/rodrigomcps/mac-tune/releases/latest"><img src="https://img.shields.io/github/v/release/rodrigomcps/mac-tune?sort=semver&color=2ea043" alt="Latest Release"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/dependencies-zero%20(bash%20%2B%20stdlib%20python3)-1f6feb.svg" alt="Zero Dependencies">
   <a href="./SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-AGENTS.md%20%2B%20SKILL.md-8957e5.svg" alt="Agent Skill"></a>
@@ -45,7 +45,7 @@ When macOS "System Data" silently swallows 100+ GB on a 256 GB or 512 GB Mac, ge
 Clone the repo and point **Claude Code**, **Codex**, **Cursor**, or **Antigravity** at [`AGENTS.md`](./AGENTS.md):
 
 ```bash
-git clone https://github.com/bleshs/mac-tune.git && cd mac-tune
+git clone https://github.com/rodrigomcps/mac-tune.git && cd mac-tune
 ```
 
 Paste this prompt into your agent:
@@ -173,7 +173,7 @@ Yes. Every script auto-detects `arm64` vs `x86_64`, Homebrew paths (`/opt/homebr
 macOS keeps encrypted swap files and APFS purgeable blocks allocated until a clean reboot. Freeing disk space stops new thrashing immediately; one reboot drops swap to `0 MB` and unlocks the full SSD write-speed gain.
 
 ### How can I share my own Mac's benchmark or report a new macOS leak?
-Open a [Benchmark Submission](https://github.com/bleshs/mac-tune/issues/new?template=benchmark_submission.yml) or [macOS Leak Report](https://github.com/bleshs/mac-tune/issues/new?template=leak_report.yml), or see [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+Open a [Benchmark Submission](https://github.com/rodrigomcps/mac-tune/issues/new?template=benchmark_submission.yml) or [macOS Leak Report](https://github.com/rodrigomcps/mac-tune/issues/new?template=leak_report.yml), or see [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ---
 
