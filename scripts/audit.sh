@@ -60,4 +60,4 @@ echo "Mounted DMGs: $(hdiutil info 2>/dev/null | grep -c '^image-path' || true)"
 echo "3rd-party launchd jobs: $(launchctl list | awk 'NR>1 && $3 !~ /^com\.apple\./' | wc -l | tr -d ' ')"
 echo "Spotlight: $(mdutil -s / 2>/dev/null | tr '\n' ' ')"
 echo "Top CPU processes:"
-ps -Ao pcpu,pmem,rss,comm -r | head -n 8
+ps -Ao pcpu,pmem,rss,comm -r | awk 'NR<=8'
