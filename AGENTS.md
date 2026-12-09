@@ -7,7 +7,7 @@ You are optimizing a user's Mac safely, measurably, and adaptively. Every Mac ha
 ## 1. Strict Safety Invariants (Never Violate)
 
 1. **Zero Broken Auth / Sessions**: NEVER delete browser `Cookies`, `Local Storage`, `Login Data`, `Sessions`, `IndexedDB`, `~/Library/Keychains`, `~/.ssh`, `~/.gnupg`, or cloud-sync tokens.
-2. **Zero Silent Data Loss**: NEVER delete files in `~/Desktop`, `~/Documents`, `~/Downloads`, `~/Pictures`, `~/Movies`, or project repos without **explicit user approval** OR verified archive integrity (`zstd -t` / `gzip -t` + file-count check).
+2. **Zero Silent Data Loss**: NEVER delete files in `~/Desktop`, `~/Documents`, `~/Downloads`, `~/Pictures`, `~/Movies`, or project repos without **explicit user approval**. A folder the user approved for offload may be deleted only after an `archive-offload.sh pack` run that ended in `Verified OK` (archive integrity, entry count, and every file compared with the source byte for byte), and only if nothing has written to the folder since. `Archive OK` without that comparison is not enough. The one exception inside `~/Pictures` is the Photos Spotlight journal `.../SpotlightKnowledgeEvents/index.V2/journals/*/cs_pc_c`, a search index macOS rebuilds, which is Tier 1.
 3. **Zero Live Database Corruption**: NEVER run `sqlite3 ... VACUUM` while the owning app is running. Always quit the app cleanly, confirm `pgrep` returns empty, back up or verify `PRAGMA integrity_check` returns `ok`, then relaunch.
 4. **Zero SIP / System Tampering**: NEVER disable System Integrity Protection, never delete `/System/*`, and never install kernel extensions or third-party "RAM cleaner" daemons.
 5. **Zero Unverified Claims**: Always capture `before.json` and `after.json` using `scripts/benchmark.py` and report real deltas.
@@ -47,7 +47,7 @@ Execute only what `audit.sh` actually flagged as significant:
   - `/private/var/db/accessoryupdater/uarpd/assets` (> 512 MB): clear contents + `killall -HUP uarpassetmanagerd accessoryupdaterd`.
   - Photos Spotlight stuck journals (`.../SpotlightKnowledgeEvents/index.V2/journals/*/cs_pc_c` > 1 GB): stop `spotlightknowledged.importer` & `spotlightknowledged.updater`, remove `cs_pc_c`.
   - `/private/var/root/.Trash` (> 100 MB): empty hidden root Trash.
-- **Unrotated Logs**: truncate `> 50 MB` logs in `/opt/homebrew/var/log` or `/usr/local/var/log` in-place (`: > file.log`) so running daemons keep their file descriptor cleanly; consider lowering noisy log levels (e.g., `--log-level=ERROR`).
+- **Unrotated Logs**: truncate `> 50 MB` logs in `/opt/homebrew/var/log` or `/usr/local/var/log` in-place (`: > file.log`) so running daemons keep their file descriptor cleanly, as the account that owns the file and never through a symlink or a hard link (`ls -l` shows a link count of 1); consider lowering noisy log levels (e.g., `--log-level=ERROR`).
 - **Stale Mounts & Snapshots**: unmount forgotten installer DMGs (`hdiutil detach`), thin local Time Machine snapshots only if APFS free space is critically low (`tmutil thinlocalsnapshots / 10000000000 4`).
 - **Regenerable Caches**: `brew cleanup --prune=all`, `~/Library/Caches/*-updater`, safe browser HTTP/Code Cache folders (NEVER `Cookies`/`Local Storage`/`Sessions`), `~/Library/Developer/Xcode/DerivedData` (if Xcode is closed), old CLI binaries, and confirmed leftovers of already-uninstalled apps.
 - **Spotlight Recovery**: if Spotlight switched to read-only due to 0% free space, verify `mdutil -s /` and re-enable (`sudo mdutil -i on /`) once > 10% space is free.
