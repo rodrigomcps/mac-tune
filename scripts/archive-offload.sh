@@ -30,7 +30,7 @@ cmd_pack() {
     tar -C "$parent" -cf - "$base" | zstd -T0 -3 -q -o "$arch"
     echo "Verifying archive integrity..."
     zstd -t -q "$arch"
-    tar -I zstd -tf "$arch" > "$idx"
+    zstd -dc "$arch" | tar -tf - > "$idx"
   else
     arch="${dst}/${label}.tar.gz"
     echo "Packing $src -> $arch (gzip; install zstd for faster/smaller archives)..."
