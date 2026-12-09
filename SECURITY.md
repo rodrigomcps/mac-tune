@@ -13,5 +13,5 @@
 If you discover a symlink attack vector, unsafe shell expansion, privilege escalation risk, or a path that could cause unintended data loss on any macOS version:
 
 1. Please **do not** disclose an exploitable issue publicly before a fix is ready.
-2. Open a [GitHub Private Security Advisory](https://github.com/bleshs/mac-tune/security/advisories/new) with reproduction steps and affected macOS version.
+2. Open a [GitHub Private Security Advisory](https://github.com/rodrigomcps/mac-tune/security/advisories/new) with reproduction steps and affected macOS version.
 3. We aim to acknowledge reports within 48 hours and ship a verified fix promptly.

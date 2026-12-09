@@ -3,7 +3,7 @@
 **System Data ate your SSD? mac-tune finds what filled it, clears only what's safe to clear, and benchmarks your Mac before and after.**
 
 <p>
-  <a href="https://github.com/bleshs/mac-tune/releases/latest"><img src="https://img.shields.io/github/v/release/bleshs/mac-tune?sort=semver&color=2ea043" alt="Latest Release"></a>
+  <a href="https://github.com/rodrigomcps/mac-tune/releases/latest"><img src="https://img.shields.io/github/v/release/rodrigomcps/mac-tune?sort=semver&color=2ea043" alt="Latest Release"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/macOS-12%2B%20%C2%B7%20Intel%20%26%20Apple%20Silicon-555555?logo=apple" alt="macOS 12+, Intel and Apple Silicon">
   <img src="https://img.shields.io/badge/dependencies-zero%20(bash%20%2B%20stdlib%20python3)-1f6feb.svg" alt="Zero Dependencies">
@@ -19,7 +19,7 @@
 On a 256 GB MacBook Air M4 that was down to **0.42 GB free**, one session and a reboot brought it to **117.7 GB free**, swap went from 2,464 MB to 0, and SSD write speed rose 27.2%, without touching a single cookie or login. Every number is in the [raw JSON](./benchmarks/case-study-m4-air.json).
 
 ```bash
-git clone https://github.com/bleshs/mac-tune.git && cd mac-tune
+git clone https://github.com/rodrigomcps/mac-tune.git && cd mac-tune
 python3 scripts/benchmark.py --out /tmp/mactune-before.json   # baseline, writes only this JSON
 bash scripts/audit.sh                                          # read-only: what is filling the disk
 ```
@@ -250,7 +250,7 @@ macOS keeps encrypted swap files and APFS purgeable blocks allocated until a cle
 <details>
 <summary><b>How do I share my benchmark or report a new leak?</b></summary>
 
-Open a [Benchmark Submission](https://github.com/bleshs/mac-tune/issues/new?template=benchmark_submission.yml) or a [macOS Leak Report](https://github.com/bleshs/mac-tune/issues/new?template=leak_report.yml), or read [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+Open a [Benchmark Submission](https://github.com/rodrigomcps/mac-tune/issues/new?template=benchmark_submission.yml) or a [macOS Leak Report](https://github.com/rodrigomcps/mac-tune/issues/new?template=leak_report.yml), or read [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 </details>
 
 <details>
@@ -278,7 +278,7 @@ mac-tune/
 
 ## Contributing
 
-The most useful contributions are a new macOS leak with its exact path and proof that clearing it is safe ([Leak Report](https://github.com/bleshs/mac-tune/issues/new?template=leak_report.yml)), and a before/after run from a Mac that isn't an M4 Air ([Benchmark Submission](https://github.com/bleshs/mac-tune/issues/new?template=benchmark_submission.yml)). Bugs go to the [Bug Report](https://github.com/bleshs/mac-tune/issues/new?template=bug_report.yml) form, unsafe paths to a [private security advisory](https://github.com/bleshs/mac-tune/security/advisories/new), and the PR checklist is in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+The most useful contributions are a new macOS leak with its exact path and proof that clearing it is safe ([Leak Report](https://github.com/rodrigomcps/mac-tune/issues/new?template=leak_report.yml)), and a before/after run from a Mac that isn't an M4 Air ([Benchmark Submission](https://github.com/rodrigomcps/mac-tune/issues/new?template=benchmark_submission.yml)). Bugs go to the [Bug Report](https://github.com/rodrigomcps/mac-tune/issues/new?template=bug_report.yml) form, unsafe paths to a [private security advisory](https://github.com/rodrigomcps/mac-tune/security/advisories/new), and the PR checklist is in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 If mac-tune got your disk back, a star helps the next person with a full Mac find it.
 
