@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 456" width="880" height="456" role="img" aria-label="mac-tune benchmark dashboard (light)">
+  <defs>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <linearGradient id="gGreenL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1a7f37"/>
+      <stop offset="100%" stop-color="#2da44e"/>
+    </linearGradient>
+    <linearGradient id="gBlueL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0969da"/>
+      <stop offset="100%" stop-color="#218bff"/>
+    </linearGradient>
+    <linearGradient id="gPurpleL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8250df"/>
+      <stop offset="100%" stop-color="#a475f9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="880" height="456" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="26" y="34" class="t" font-size="17" font-weight="700" fill="#1f2328">Apple M4 Air — Measured Before vs. After (Post-Reboot)</text>
+  <text x="26" y="54" class="t" font-size="12" fill="#59636e">256 GB APFS SSD · 16 GB Unified Memory · macOS 27.0.1 · Zero cookies, logins, or apps broken</text>
+  <rect x="748" y="20" width="106" height="24" rx="12" fill="#dafbe1" stroke="#aceebb"/>
+  <text x="801" y="36" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#1a7f37">VERIFIED JSON</text>
+
+  <!-- KPI Row -->
+  <rect x="26" y="72" width="196" height="84" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="40" y="94" class="t" font-size="11" font-weight="600" fill="#59636e">APFS FREE SPACE</text>
+  <text x="40" y="124" class="t" font-size="24" font-weight="700" fill="#1a7f37">117.7 GB</text>
+  <text x="40" y="144" class="mono" font-size="11" fill="#59636e">0.42 → 117.7 GB (280×)</text>
+
+  <rect x="236" y="72" width="196" height="84" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="250" y="94" class="t" font-size="11" font-weight="600" fill="#59636e">SWAP USED</text>
+  <text x="250" y="124" class="t" font-size="24" font-weight="700" fill="#0969da">0 MB</text>
+  <text x="250" y="144" class="mono" font-size="11" fill="#59636e">2,464 → 0 MB (-100%)</text>
+
+  <rect x="446" y="72" width="196" height="84" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="460" y="94" class="t" font-size="11" font-weight="600" fill="#59636e">MEMORY FREE</text>
+  <text x="460" y="124" class="t" font-size="24" font-weight="700" fill="#8250df">71%</text>
+  <text x="460" y="144" class="mono" font-size="11" fill="#59636e">53% → 71% (+18 pp)</text>
+
+  <rect x="656" y="72" width="198" height="84" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="670" y="94" class="t" font-size="11" font-weight="600" fill="#59636e">SSD WRITE (FULLFSYNC)</text>
+  <text x="670" y="124" class="t" font-size="24" font-weight="700" fill="#1f2328">1,725 MB/s</text>
+  <text x="670" y="144" class="mono" font-size="11" fill="#1a7f37">1,355 → 1,725 (+27.3%)</text>
+
+  <!-- Left Panel -->
+  <rect x="26" y="172" width="414" height="260" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="42" y="196" class="t" font-size="13" font-weight="700" fill="#1f2328">System Health — Before vs. After</text>
+  <rect x="292" y="186" width="10" height="10" rx="2" fill="#cf222e" opacity="0.85"/>
+  <text x="307" y="195" class="t" font-size="11" fill="#59636e">Before</text>
+  <rect x="358" y="186" width="10" height="10" rx="2" fill="#1a7f37"/>
+  <text x="373" y="195" class="t" font-size="11" fill="#59636e">After</text>
+
+  <text x="42" y="222" class="t" font-size="11" font-weight="600" fill="#1f2328">APFS Free Space (of 245 GB)</text>
+  <text x="424" y="222" text-anchor="end" class="mono" font-size="11" fill="#1a7f37">0.42 → 117.7 GB</text>
+  <rect x="42" y="228" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="228" width="3" height="7" rx="1.5" fill="#cf222e"/>
+  <rect x="42" y="238" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="238" width="183" height="7" rx="3.5" fill="url(#gGreenL)"/>
+
+  <text x="42" y="266" class="t" font-size="11" font-weight="600" fill="#1f2328">Data Volume Used</text>
+  <text x="424" y="266" text-anchor="end" class="mono" font-size="11" fill="#0969da">100% → 47%</text>
+  <rect x="42" y="272" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="272" width="382" height="7" rx="3.5" fill="#cf222e" opacity="0.82"/>
+  <rect x="42" y="282" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="282" width="180" height="7" rx="3.5" fill="url(#gBlueL)"/>
+
+  <text x="42" y="310" class="t" font-size="11" font-weight="600" fill="#1f2328">Compressed RAM</text>
+  <text x="424" y="310" text-anchor="end" class="mono" font-size="11" fill="#8250df">4.44 → 2.54 GB (-43%)</text>
+  <rect x="42" y="316" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="316" width="339" height="7" rx="3.5" fill="#cf222e" opacity="0.82"/>
+  <rect x="42" y="326" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="326" width="194" height="7" rx="3.5" fill="url(#gPurpleL)"/>
+
+  <text x="42" y="354" class="t" font-size="11" font-weight="600" fill="#1f2328">Wired RAM</text>
+  <text x="424" y="354" text-anchor="end" class="mono" font-size="11" fill="#0969da">2.88 → 1.88 GB (-35%)</text>
+  <rect x="42" y="360" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="360" width="275" height="7" rx="3.5" fill="#cf222e" opacity="0.82"/>
+  <rect x="42" y="370" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="370" width="180" height="7" rx="3.5" fill="url(#gBlueL)"/>
+
+  <text x="42" y="398" class="t" font-size="11" font-weight="600" fill="#1f2328">SSD Seq Write (F_FULLFSYNC)</text>
+  <text x="424" y="398" text-anchor="end" class="mono" font-size="11" fill="#1a7f37">1,355 → 1,725 MB/s</text>
+  <rect x="42" y="404" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="404" width="259" height="7" rx="3.5" fill="#bf8700"/>
+  <rect x="42" y="414" width="382" height="7" rx="3.5" fill="#eaeef2"/>
+  <rect x="42" y="414" width="329" height="7" rx="3.5" fill="url(#gGreenL)"/>
+
+  <!-- Right Panel -->
+  <rect x="456" y="172" width="398" height="260" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="472" y="196" class="t" font-size="13" font-weight="700" fill="#1f2328">Where the Space Came From</text>
+  <text x="838" y="196" text-anchor="end" class="mono" font-size="11" fill="#59636e">Gross ~127.7 GB</text>
+
+  <text x="472" y="226" class="t" font-size="11.5" fill="#1f2328">macOS uarpd/assets leak</text>
+  <text x="838" y="226" text-anchor="end" class="mono" font-size="11.5" font-weight="600" fill="#1f2328">29.0 GB</text>
+  <rect x="472" y="232" width="366" height="8" rx="4" fill="#eaeef2"/>
+  <rect x="472" y="232" width="354" height="8" rx="4" fill="#cf222e"/>
+
+  <text x="472" y="260" class="t" font-size="11.5" fill="#1f2328">Verified zstd offload (150k files)</text>
+  <text x="838" y="260" text-anchor="end" class="mono" font-size="11.5" font-weight="600" fill="#1f2328">23.7 GB</text>
+  <rect x="472" y="266" width="366" height="8" rx="4" fill="#eaeef2"/>
+  <rect x="472" y="266" width="289" height="8" rx="4" fill="url(#gBlueL)"/>
+
+  <text x="472" y="294" class="t" font-size="11.5" fill="#1f2328">Unrotated Homebrew service log</text>
+  <text x="838" y="294" text-anchor="end" class="mono" font-size="11.5" font-weight="600" fill="#1f2328">23.6 GB</text>
+  <rect x="472" y="300" width="366" height="8" rx="4" fill="#eaeef2"/>
+  <rect x="472" y="300" width="288" height="8" rx="4" fill="#bf8700"/>
+
+  <text x="472" y="328" class="t" font-size="11.5" fill="#1f2328">Caches, leftovers, apps &amp; SQLite</text>
+  <text x="838" y="328" text-anchor="end" class="mono" font-size="11.5" font-weight="600" fill="#1f2328">23.9 GB</text>
+  <rect x="472" y="334" width="366" height="8" rx="4" fill="#eaeef2"/>
+  <rect x="472" y="334" width="292" height="8" rx="4" fill="url(#gGreenL)"/>
+
+  <text x="472" y="362" class="t" font-size="11.5" fill="#1f2328">Photos Spotlight stuck journals</text>
+  <text x="838" y="362" text-anchor="end" class="mono" font-size="11.5" font-weight="600" fill="#1f2328">14.0 GB</text>
+  <rect x="472" y="368" width="366" height="8" rx="4" fill="#eaeef2"/>
+  <rect x="472" y="368" width="171" height="8" rx="4" fill="url(#gPurpleL)"/>
+
+  <text x="472" y="396" class="t" font-size="11.5" fill="#1f2328">AI VM bundle &amp; old CLI versions</text>
+  <text x="838" y="396" text-anchor="end" class="mono" font-size="11.5" font-weight="600" fill="#1f2328">13.5 GB</text>
+  <rect x="472" y="402" width="366" height="8" rx="4" fill="#eaeef2"/>
+  <rect x="472" y="402" width="165" height="8" rx="4" fill="#0e8a9c"/>
+
+  <text x="472" y="424" class="t" font-size="10.5" fill="#59636e">Net APFS free gain: +117.3 GB after OS &amp; Spotlight index recovery.</text>
+</svg>

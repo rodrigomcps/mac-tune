@@ -1,0 +1,129 @@
+{
+  "case_study": "Apple Silicon Laptop (M4, 10-core, 16 GB RAM, 256 GB APFS SSD)",
+  "environment": {
+    "chip": "Apple M4",
+    "cores": 10,
+    "ram_gb": 16,
+    "ssd_apfs_gb": 245.11,
+    "arch": "arm64",
+    "macos_version": "27.0.1",
+    "macos_build": "26A434"
+  },
+  "stages": {
+    "before": {
+      "uptime": "27 days, 11:29",
+      "disk": {
+        "container_total_gb": 245.11,
+        "container_used_gb": 244.68,
+        "container_free_gb": 0.42,
+        "container_used_pct": 99.83,
+        "data_vol_used_gib": 199.4,
+        "data_vol_capacity_pct": "100%",
+        "iused": 3132376,
+        "mounted_dmgs": 4,
+        "spotlight": "read-only (disk full)"
+      },
+      "memory": {
+        "swap_total_mb": 4096.0,
+        "swap_used_mb": 2463.6,
+        "memory_free_pct": 53,
+        "compressed_mb": 4436.2,
+        "wired_mb": 2877.8,
+        "swapins": 1665311,
+        "swapouts": 3153210
+      },
+      "background": {
+        "third_party_launchd_jobs": 24,
+        "login_items_count": 11
+      },
+      "benchmarks": {
+        "seq_write_mb_s": 1355.3,
+        "seq_read_nocache_mb_s": 15501.1,
+        "small_files_1000_ms": 93.4,
+        "small_files_ops_s": 32136.3,
+        "sqlite_wal_tx_s": 19926.7,
+        "cpu_single_core_mb_s": 879.9
+      }
+    },
+    "post_cleanup_before_reboot": {
+      "uptime": "27 days, 11:46",
+      "disk": {
+        "container_total_gb": 245.11,
+        "container_used_gb": 137.83,
+        "container_free_gb": 107.28,
+        "container_used_pct": 56.23,
+        "data_vol_used_gib": 100.9,
+        "data_vol_capacity_pct": "51%",
+        "iused": 2092602,
+        "mounted_dmgs": 1,
+        "spotlight": "Indexing enabled."
+      },
+      "memory": {
+        "swap_total_mb": 3072.0,
+        "swap_used_mb": 2221.2,
+        "memory_free_pct": 56,
+        "compressed_mb": 4096.4,
+        "wired_mb": 2761.0
+      },
+      "background": {
+        "third_party_launchd_jobs": 22,
+        "login_items_count": 9
+      },
+      "benchmarks": {
+        "seq_write_mb_s": 1158.6,
+        "seq_read_nocache_mb_s": 15634.4,
+        "small_files_1000_ms": 90.2,
+        "small_files_ops_s": 33250.6,
+        "sqlite_wal_tx_s": 19890.7,
+        "cpu_single_core_mb_s": 831.6
+      },
+      "note": "Round 2 optional app/SDK removal and offline SQLite VACUUM reclaimed an additional ~5.1 GB before reboot (112.4 GB free), and reboot flushed remaining swap + APFS purgeable blocks."
+    },
+    "post_reboot": {
+      "uptime": "22 mins",
+      "disk": {
+        "container_total_gb": 245.11,
+        "container_used_gb": 127.4,
+        "container_free_gb": 117.71,
+        "container_used_pct": 51.98,
+        "data_vol_used_gib": 94.2,
+        "data_vol_capacity_pct": "47%",
+        "iused": 2045839,
+        "mounted_dmgs": 0,
+        "spotlight": "Indexing enabled."
+      },
+      "memory": {
+        "swap_total_mb": 0.0,
+        "swap_used_mb": 0.0,
+        "memory_free_pct": 71,
+        "compressed_mb": 2535.9,
+        "wired_mb": 1884.2,
+        "swapins": 0,
+        "swapouts": 0
+      },
+      "background": {
+        "third_party_launchd_jobs": 17,
+        "login_items_count": 9
+      },
+      "benchmarks": {
+        "seq_write_mb_s": 1724.6,
+        "seq_read_nocache_mb_s": 16896.0,
+        "small_files_1000_ms": 92.1,
+        "small_files_ops_s": 32585.2,
+        "sqlite_wal_tx_s": 19438.4,
+        "cpu_single_core_mb_s": 887.0
+      }
+    }
+  },
+  "space_reclaimed_breakdown_gb": [
+    { "category": "macOS uarpd/assets leak", "gb": 29.0, "tier": "tier1_leak" },
+    { "category": "Verified zstd cold-data offload (150,433 files, Spotlight-indexed)", "gb": 23.7, "tier": "tier2_offload" },
+    { "category": "Unrotated Homebrew service log", "gb": 23.6, "tier": "tier1_log" },
+    { "category": "Photos Spotlight stuck journals (39,822 files)", "gb": 14.0, "tier": "tier1_leak" },
+    { "category": "AI VM bundle + old CLI versions", "gb": 13.5, "tier": "tier2_app" },
+    { "category": "Regenerable app & dev caches (zero cookies/logins touched)", "gb": 10.8, "tier": "tier1_cache" },
+    { "category": "Hidden /private/var/root/.Trash, uninstalled app leftovers & DMGs", "gb": 8.0, "tier": "tier1_cleanup" },
+    { "category": "Unused heavy apps & dev SDKs (user-approved)", "gb": 3.8, "tier": "tier2_app" },
+    { "category": "Offline SQLite VACUUM (dead freelist compaction, integrity_check=ok)", "gb": 1.3, "tier": "tier2_db" }
+  ]
+}
