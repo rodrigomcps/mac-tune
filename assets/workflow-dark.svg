@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 688" width="1280" height="688" role="img" aria-labelledby="t">
+  <title id="t">mac-tune workflow in four steps. 1 Measure: benchmark.py --out and audit.sh, read-only. 2 Tier 1 clear: OS leaks, logs, caches, DMGs, root Trash, only what audit.sh flagged. 3 Tier 2 ask first: apps, SQLite VACUUM, archive offload, login items, asks you item by item. 4 Verify and guard: benchmark.py --compare, read-only, guard.sh optional.</title>
+  <defs><style>.s{font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}</style><linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121821"/><stop offset="1" stop-color="#0d1117"/></linearGradient></defs>
+  <rect x="0.5" y="0.5" width="1279" height="687" rx="12" fill="url(#bgg)" stroke="#30363d"/>
+  <line x1="96" y1="89" x2="96" y2="545" stroke="#30363d" stroke-width="4"/>
+  <circle cx="96" cy="89" r="28" fill="#0d1117" stroke="#6e7681" stroke-width="4"/>
+  <text x="96" y="99" text-anchor="middle" class="s" font-size="28" font-weight="700" fill="#f0f6fc">1</text>
+  <text x="160" y="104" class="s" font-size="44" font-weight="700" fill="#f0f6fc">Measure</text>
+  <rect x="977" y="62" width="238" height="54" rx="27" fill="none" stroke="#30363d" stroke-width="2"/>
+  <text x="1096" y="102" text-anchor="middle" class="s chip" font-size="38" font-weight="500" fill="#9198a1">read-only</text>
+  <text x="160" y="164" class="s" fill="#9198a1" xml:space="preserve"><tspan class="m" font-size="38">benchmark.py --out</tspan><tspan class="s" font-size="40">  ·  </tspan><tspan class="m" font-size="38">audit.sh</tspan></text>
+  <circle cx="96" cy="241" r="28" fill="#6e7681"/>
+  <text x="96" y="251" text-anchor="middle" class="s" font-size="28" font-weight="700" fill="#0d1117">2</text>
+  <text x="160" y="256" class="s" font-size="44" font-weight="700" fill="#f0f6fc">Tier 1: clear</text>
+  <rect x="609" y="214" width="606" height="54" rx="27" fill="none" stroke="#30363d" stroke-width="2"/>
+  <text x="912" y="254" text-anchor="middle" class="s chip" font-size="38" font-weight="500" fill="#9198a1">only what audit.sh flagged</text>
+  <text x="160" y="316" class="s" fill="#9198a1" xml:space="preserve"><tspan class="s" font-size="40">OS leaks, logs, caches, DMGs, root Trash</tspan></text>
+  <circle cx="96" cy="393" r="28" fill="#4493f8"/>
+  <text x="96" y="403" text-anchor="middle" class="s" font-size="28" font-weight="700" fill="#0d1117">3</text>
+  <text x="160" y="408" class="s" font-size="44" font-weight="700" fill="#f0f6fc">Tier 2: ask first</text>
+  <rect x="696" y="365" width="520" height="56" rx="28" fill="#4493f8"/>
+  <text x="956" y="406" text-anchor="middle" class="s chip" font-size="38" font-weight="700" fill="#0d1117">asks you, item by item</text>
+  <text x="160" y="468" class="s" fill="#9198a1" xml:space="preserve"><tspan class="s" font-size="40">apps, SQLite VACUUM, archive offload, login items</tspan></text>
+  <circle cx="96" cy="545" r="28" fill="#0d1117" stroke="#6e7681" stroke-width="4"/>
+  <text x="96" y="555" text-anchor="middle" class="s" font-size="28" font-weight="700" fill="#f0f6fc">4</text>
+  <text x="160" y="560" class="s" font-size="44" font-weight="700" fill="#f0f6fc">Verify and guard</text>
+  <rect x="633" y="518" width="582" height="54" rx="27" fill="none" stroke="#30363d" stroke-width="2"/>
+  <text x="924" y="558" text-anchor="middle" class="s chip" font-size="38" font-weight="500" fill="#9198a1">read-only, guard optional</text>
+  <text x="160" y="620" class="s" fill="#9198a1" xml:space="preserve"><tspan class="m" font-size="38">benchmark.py --compare</tspan><tspan class="s" font-size="40">  ·  </tspan><tspan class="m" font-size="38">guard.sh</tspan></text>
+</svg>

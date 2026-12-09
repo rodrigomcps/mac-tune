@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="t">
+  <title id="t">Storage bar for the same 245 GB disk. Before: 0.42 GB free. After: 117.7 GB free. MacBook Air M4, 16 GB RAM, 256 GB SSD, macOS 27.0.1, measured with scripts/benchmark.py.</title>
+  <defs><style>.s{font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}@keyframes shrink{from{transform:scaleX(1.9206)}to{transform:scaleX(1)}}@keyframes show{from{opacity:0}to{opacity:1}}.used{transform-box:fill-box;transform-origin:left center;animation:shrink 1.4s cubic-bezier(.2,.7,.2,1) .4s both}.tint{animation:show .5s ease-out 1.5s both}@media (prefers-reduced-motion:reduce){.used,.tint{animation:none}}</style><linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/></linearGradient><clipPath id="clip0"><rect x="248" y="56" width="608" height="48" rx="8"/></clipPath><clipPath id="clip1"><rect x="248" y="128" width="608" height="48" rx="8"/></clipPath><linearGradient id="usedg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8590"/><stop offset="1" stop-color="#6e7781"/></linearGradient></defs>
+  <rect x="0.5" y="0.5" width="1279" height="359" rx="12" fill="url(#bgg)" stroke="#d0d7de"/>
+  <text x="64" y="94.2" class="s" font-size="40" font-weight="600" fill="#1f2328">Before</text>
+  <rect x="248" y="56" width="608" height="48" rx="8" fill="#eef1f4"/>
+  <g clip-path="url(#clip0)">
+  <rect x="248" y="56" width="606.9" height="48" fill="url(#usedg)"/>
+  </g>
+  <rect x="248.5" y="56.5" width="607" height="47" rx="7.5" fill="none" stroke="#d0d7de"/>
+  <text x="1216" y="95.6" text-anchor="end" class="s" font-size="44" font-weight="600" fill="#59636e">0.42 GB free</text>
+  <text x="64" y="166.2" class="s" font-size="40" font-weight="600" fill="#1f2328">After</text>
+  <rect x="248" y="128" width="608" height="48" rx="8" fill="#eef1f4"/>
+  <g clip-path="url(#clip1)">
+  <rect class="tint" x="564.0" y="128" width="292.0" height="48" fill="#1a7f37" fill-opacity="0.12"/>
+  <rect class="tint" x="552.0" y="129" width="303.0" height="46" rx="7" fill="none" stroke="#1a7f37" stroke-width="2"/>
+  <rect class="used" x="248" y="128" width="316.0" height="48" fill="url(#usedg)"/>
+  </g>
+  <text x="1216" y="167.6" text-anchor="end" class="s" font-size="44" font-weight="700" fill="#1a7f37">117.7 GB free</text>
+  <text x="64" y="256" class="s" font-size="40" fill="#59636e">MacBook Air M4 · 16 GB RAM · 256 GB SSD · macOS 27.0.1</text>
+  <text x="64" y="312" class="s" font-size="40" fill="#59636e">measured with <tspan class="m" font-size="38">scripts/benchmark.py</tspan></text>
+</svg>
