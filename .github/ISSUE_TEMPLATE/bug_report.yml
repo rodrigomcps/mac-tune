@@ -1,0 +1,19 @@
+name: Bug Report
+description: Report a bug or compatibility issue on Intel or Apple Silicon Macs
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: env
+    attributes:
+      label: Mac Architecture & macOS Version
+      placeholder: "arm64 / x86_64, macOS 15.4"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command & Error Output
+      description: Which script failed and what was the exact output?
+    validations:
+      required: true

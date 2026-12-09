@@ -1,0 +1,26 @@
+name: Report a macOS Storage Leak
+description: Propose a new runaway macOS / app / daemon storage leak for audit.sh or guard.sh
+title: "[Leak]: "
+labels: ["leak-report", "enhancement"]
+body:
+  - type: input
+    id: path
+    attributes:
+      label: Exact File / Directory Path
+      placeholder: "/private/var/db/..."
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Mac Model & macOS Version
+      placeholder: "MacBook Pro M3 Pro, macOS 15.4 (build ...)"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details & Safety Verification
+      description: How large did it grow? Which process owns it? Confirm it regenerates safely when cleared.
+    validations:
+      required: true

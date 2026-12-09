@@ -1,0 +1,24 @@
+name: Share a Benchmark Result
+description: Submit your sanitized before/after benchmark.py --compare table to help validate mac-tune across Mac models
+title: "[Benchmark]: "
+labels: ["benchmark"]
+body:
+  - type: input
+    id: machine
+    attributes:
+      label: Mac Model, Chip, RAM, SSD & macOS Version
+      placeholder: "MacBook Air M2, 8 GB / 256 GB, macOS 15.3"
+    validations:
+      required: true
+  - type: textarea
+    id: table
+    attributes:
+      label: benchmark.py --compare Output
+      description: Paste the Markdown table produced by `python3 scripts/benchmark.py --compare before.json after.json` (ensure no private paths).
+    validations:
+      required: true
+  - type: textarea
+    id: culprits
+    attributes:
+      label: Biggest Space Culprits Found
+      placeholder: "e.g., uarpd 18 GB, Xcode DerivedData 24 GB, Homebrew logs 11 GB"
