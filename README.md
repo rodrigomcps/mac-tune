@@ -115,10 +115,11 @@ The full playbook is [`AGENTS.md`](./AGENTS.md): 5 safety invariants, a hardware
 | `bash scripts/audit.sh` | nothing | optional | text report on stdout |
 | `bash scripts/guard.sh --dry-run` | nothing | optional | `[dry-run] would clean ...` lines |
 | `bash scripts/guard.sh --status` | nothing | no | launchd state + last 10 log lines |
-| `bash scripts/guard.sh` (no flag) | **clears the [5 guard targets](#leak-guard) now**; appends to `/var/log/mac-tune-guard.log` when writable | yes, for system paths | log line |
-| `sudo bash scripts/guard.sh --install [--interval SEC]` | `/usr/local/bin/mac-tune-guard`, `/Library/LaunchDaemons/com.mactune.guard.plist`; runs at load, then every 600 s | yes | install message |
+| `bash scripts/guard.sh --print-plist [--interval SEC]` | nothing | no | the LaunchDaemon plist `--install` would write |
+| `bash scripts/guard.sh` (no flag) | **clears the [5 guard targets](#leak-guard) now**; appends to `/var/log/mac-tune-guard.log` when writable | yes, for system paths | summary line; exit 1 if a target could not be cleared |
+| `sudo bash scripts/guard.sh --install [--interval SEC]` | `/Library/PrivilegedHelperTools/mac-tune-guard`, `/Library/LaunchDaemons/com.mactune.guard.plist`; runs at load, then every 600 s (`SEC` is 60 or more) | yes | install message |
 | `sudo bash scripts/guard.sh --uninstall` | removes the plist and the binary (the log file stays) | yes | uninstall message |
-| `bash scripts/archive-offload.sh pack SRC DEST [LABEL]` | `DEST/LABEL.tar.zst` (or `.tar.gz`), `~/Documents/archive-index-LABEL.txt`; never deletes `SRC` | no | entry count, sizes, index path |
+| `bash scripts/archive-offload.sh pack SRC DEST [LABEL]` | `DEST/LABEL.tar.zst` (or `.tar.gz`), `~/Documents/archive-index-LABEL.txt`; never deletes `SRC`, never overwrites an existing archive or index | no | entry count, files compared with the source, sizes, index path |
 | `bash scripts/archive-offload.sh search QUERY` | nothing | no | up to 50 matching lines |
 
 Notes for agents:
@@ -126,6 +127,10 @@ Notes for agents:
 - `benchmark.py` asks System Events for the login-item count through `osascript`, so the first run may trigger a macOS Automation prompt.
 - Benchmark JSON top-level keys are `timestamp_utc`, `system`, `disk`, `memory`, `cpu_bg`, `bench_disk`, `bench_sqlite`, and `bench_cpu`. The case-study file uses a different, sanitized layout grouped under `stages`.
 - `LABEL` defaults to `<source folder name>-YYYY-MM-DD`, and the index folder can be changed with `MACTUNE_INDEX_DIR`.
+- `guard.sh` exits 2 on any flag it doesn't know, so a typo like `--dryrun` can't start a real clean.
+- `archive-offload.sh pack` prints `Verified OK` only after reading the archive back and comparing every file with the source byte for byte, and it exits non-zero and keeps nothing if a file differs, is missing, or was added while it ran. The comparison needs `python3`; without it the run says the contents were not compared and prints `Archive OK` instead, which is not enough to delete the source on. `Verified OK` covers file contents, names and links for the folder as it was while the check ran: a file written to during the check fails it, extended attributes and resource forks are archived by `tar` but not compared, and anything written to the folder afterwards is not in the archive. Pack a folder nothing is writing to.
+- A benchmark that can't write (a completely full disk) is saved as `{"error": ...}` under its key, and the rest of the JSON is still produced.
+- `bench_disk.seq_write_mb_s` and `seq_read_uncached_mb_s` are the median of 3 rounds, and `seq_write_range_mb_s` holds the slowest and fastest round, so you can tell a real change from run-to-run noise before reporting a delta. On a volume without `F_FULLFSYNC` the write is stored as `seq_write_fsync_mb_s`, and without `F_NOCACHE` the read is `null`, so a fallback never shows up under the real method's name. A metric that could not be collected is `null`, not `0`.
 - Use `/tmp/mactune-before.json` and `/tmp/mactune-after.json`, the names `AGENTS.md`, `SKILL.md`, and `CLAUDE.md` use.
 
 ## Case study
@@ -168,7 +173,7 @@ MacBook Air M4, 10 cores, 16 GB RAM, 256 GB SSD (245.11 GB APFS container), macO
 | Unused heavy apps and dev SDKs (user-approved) | 2 | 3.8 |
 | Offline SQLite `VACUUM` (`integrity_check` = ok) | 2 | 1.3 |
 
-**Why did SSD writes rise while CPU stayed flat?** The likely reason is that at 99.8% full, APFS had almost no free blocks to write into and the Mac was swapping, so once it had room and no swap, the same SSD measured faster. Freeing disk can't make a CPU core faster, and the single-core number stayed within 1%, which is why it's in the table. This is one Mac measured once per stage, so read the I/O deltas as indicative and compare them with your own run.
+**Why did SSD writes rise while CPU stayed flat?** The likely reason is that at 99.8% full, APFS had almost no free blocks to write into and the Mac was swapping, so once it had room and no swap, the same SSD measured faster. Freeing disk can't make a CPU core faster, and the single-core number stayed within 1%, which is why it's in the table. This is one Mac measured once per stage, so read the I/O deltas as indicative and compare them with your own run. The read row was measured with v1.0.0, which read the test file straight back from memory, so it shows RAM speed and not the SSD. `benchmark.py` now reads a file that never entered the cache, and on the same Mac six runs with the default 64 MB size measured between 1,200 and 1,860 MB/s.
 
 ## Safety
 
@@ -180,7 +185,7 @@ The scripts and [`AGENTS.md`](./AGENTS.md) split everything on a Mac into three 
 | Tier 2, ask first | Apps and SDKs, SQLite `VACUUM` (app quit, `pgrep` empty, `PRAGMA integrity_check` = ok), cold-data archive offload, login items, anything in `~/Desktop`, `~/Documents`, `~/Downloads`, `~/Pictures`, `~/Movies` | You, item by item, with sizes |
 | Tier 1, safe to clear | Known OS leaks, unrotated logs, hidden root Trash, mounted installer DMGs, regenerable caches | The agent, only for what `audit.sh` flagged |
 
-The scripts make no network calls, send no telemetry, and download nothing ([SECURITY.md](./SECURITY.md)). They use the standard macOS tools (`diskutil`, `tmutil`, `hdiutil`, `launchctl`, `mdutil`, `sqlite3`), and at about 500 lines across 4 files you can read all of them before running one. `archive-offload.sh` never deletes your source folder; it verifies the archive and leaves the `rm` to you. To remove the guard: `sudo bash scripts/guard.sh --uninstall`.
+The scripts make no network calls, send no telemetry, and download nothing ([SECURITY.md](./SECURITY.md)). They use the standard macOS tools (`diskutil`, `tmutil`, `hdiutil`, `launchctl`, `mdutil`, `sqlite3`), and at about 1,100 lines across 4 files you can read all of them before running one. `archive-offload.sh` never deletes your source folder; it verifies the archive and leaves the `rm` to you. To remove the guard: `sudo bash scripts/guard.sh --uninstall`.
 
 ## Leak guard
 
@@ -190,11 +195,11 @@ The scripts make no network calls, send no telemetry, and download nothing ([SEC
 | :--- | :--- | :--- |
 | `/private/var/db/accessoryupdater/uarpd/assets` | over 512 MB | empties it, then `killall -HUP uarpassetmanagerd accessoryupdaterd` |
 | Photos `.../SpotlightKnowledgeEvents/index.V2/journals/*/cs_pc_c`, every user | over 1 GB | stops the `spotlightknowledged` importer and updater, removes the journal |
-| `/opt/homebrew/var/log/*.log`, `/usr/local/var/log/*.log` | over 50 MB per file | truncates in place, so running services keep their file handle |
+| `/opt/homebrew/var/log/*.log`, `/usr/local/var/log/*.log` | over 50 MB per file, owned by the folder's owner | truncates in place, so running services keep their file handle |
 | `/Users/*/Library/Caches/*-updater` | files older than 14 days | deletes those files |
 | `/private/var/root/.Trash` | over 100 MB | empties it |
 
-The Photos journal is the only thing the guard touches inside `~/Pictures`. It's a Spotlight search journal that macOS keeps inside the Photos library, and `AGENTS.md` classes it as Tier 1. Change the interval with `--install --interval SEC` and check it with `--status`.
+The Photos journal is the only thing the guard touches inside `~/Pictures`. It's a Spotlight search journal that macOS keeps inside the Photos library, and `AGENTS.md` classes it as Tier 1. Change the interval with `--install --interval SEC` and check it with `--status`. Root itself only clears the two system-owned targets, `uarpd/assets` and the root Trash. Homebrew logs, the Photos journal and updater caches sit in folders their user can write to, so the guard reads who owns the folder and clears it as that account (`sudo -u`), never as root, from inside the folder it checked, which means a symlink or hard link planted there can't make root touch anything. A folder of that kind that root owns is skipped. The installed copy lives in `/Library/PrivilegedHelperTools`, which only root can write to.
 
 ## Cold-data archive
 
@@ -266,6 +271,7 @@ mac-tune/
 │   ├── benchmark.py              # Storage, memory and I/O benchmark + Markdown diff
 │   ├── guard.sh                  # Optional LaunchDaemon guard against OS/Homebrew leaks
 │   └── archive-offload.sh        # Verified zstd/gzip cold-data offload + Spotlight index
+├── tests/                        # bash tests/run.sh: unit tests, fake-disk guard tests, archive round trip
 ├── benchmarks/
 │   └── case-study-m4-air.json    # Sanitized 3-stage M4 Air dataset
 ├── assets/                       # Hero, workflow, terminal and benchmark SVGs (light/dark), social preview

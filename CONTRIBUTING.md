@@ -16,8 +16,9 @@ Contributions that make macOS diagnostics sharper, safer, or more portable acros
 
 ## Pull Request Checklist
 
-- [ ] Scripts pass `bash -n scripts/*.sh` and `shellcheck -S warning scripts/*.sh`.
-- [ ] `python3 -m py_compile scripts/benchmark.py` passes cleanly.
+- [ ] `bash tests/run.sh` passes. It checks syntax, runs the unit tests, the archive round trip and the guard against a fake disk tree, plus `shellcheck -S warning` when ShellCheck is installed, and it only writes to temporary folders. Where `sudo` works without a password (CI), it also runs the guard as root against the fake tree.
+- [ ] On a Mac, `/bin/bash tests/run.sh --live` passes too (`audit.sh`, `guard.sh --dry-run` and a small benchmark; nothing is deleted).
+- [ ] A new behaviour or bug fix comes with a test in `tests/`.
 - [ ] Zero third-party dependencies added.
 - [ ] Zero destructive defaults — any cleanup action must be read-only by default, gated by `--dry-run`, or clearly Tier 2 ask-first in `AGENTS.md`.
 - [ ] Zero personal paths, usernames, IPs, or hostnames in committed files.
