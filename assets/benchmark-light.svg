@@ -45,7 +45,7 @@
   <rect x="656" y="72" width="198" height="84" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
   <text x="670" y="94" class="t" font-size="11" font-weight="600" fill="#59636e">SSD WRITE (FULLFSYNC)</text>
   <text x="670" y="124" class="t" font-size="24" font-weight="700" fill="#1f2328">1,725 MB/s</text>
-  <text x="670" y="144" class="mono" font-size="11" fill="#1a7f37">1,355 → 1,725 (+27.3%)</text>
+  <text x="670" y="144" class="mono" font-size="11" fill="#1a7f37">1,355 → 1,725 (+27.2%)</text>
 
   <!-- Left Panel -->
   <rect x="26" y="172" width="414" height="260" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>

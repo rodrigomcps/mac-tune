@@ -2,6 +2,15 @@
 
 All notable changes to `mac-tune` are documented here.
 
+## [Unreleased]
+
+### Changed
+- **README**: rewritten around the problem it solves, with an agent contract table (command, writes, sudo, output), leak guard targets, and FAQ and repo tree folded into `<details>`. Unverifiable claims removed; every number now traces to `benchmarks/case-study-m4-air.json` or the scripts.
+- **Visuals**: new light/dark hero, workflow and `benchmark.py --compare` terminal SVGs; social preview redrawn. SSD write delta corrected to +27.2%, the value the published JSON produces.
+
+### Fixed
+- **`scripts/archive-offload.sh`**: the zstd index step used `tar -I zstd`, which on macOS `bsdtar` means "read file names from a file called zstd" and aborted before the index was written. It now pipes `zstd -dc` into `tar -tf -`, which works with both bsdtar and GNU tar.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added

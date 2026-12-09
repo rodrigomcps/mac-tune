@@ -1,58 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
-  <defs>
-    <style>
-      .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    </style>
-    <radialGradient id="glow1" cx="15%" cy="15%" r="60%">
-      <stop offset="0%" stop-color="#1f6feb" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#0d1117" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glow2" cx="88%" cy="85%" r="55%">
-      <stop offset="0%" stop-color="#2ea043" stop-opacity="0.20"/>
-      <stop offset="100%" stop-color="#0d1117" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="accentBar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#3fb950"/>
-      <stop offset="50%" stop-color="#58a6ff"/>
-      <stop offset="100%" stop-color="#bc8cff"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="1280" height="640" fill="#0d1117"/>
-  <rect width="1280" height="640" fill="url(#glow1)"/>
-  <rect width="1280" height="640" fill="url(#glow2)"/>
-  <rect x="0" y="0" width="1280" height="6" fill="url(#accentBar)"/>
-
-  <!-- Pill badge -->
-  <rect x="76" y="64" width="388" height="38" rx="19" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-  <circle cx="102" cy="83" r="6" fill="#3fb950"/>
-  <text x="120" y="89" class="mono" font-size="16" font-weight="600" fill="#c9d1d9">ZERO DEPS · INTEL &amp; APPLE SILICON</text>
-
-  <!-- Brand title -->
-  <text x="76" y="198" class="t" font-size="92" font-weight="800" fill="#f0f6fc" letter-spacing="-2">mac-tune</text>
-
-  <!-- Crisp tagline (readable even at 320x160 thumbnail!) -->
-  <text x="76" y="262" class="t" font-size="31" font-weight="500" fill="#8b949e">Audit, reclaim &amp; benchmark macOS storage &amp; memory</text>
-  <text x="76" y="302" class="t" font-size="24" font-weight="500" fill="#58a6ff">Built for humans &amp; AI agents  ·  AGENTS.md + SKILL.md</text>
-
-  <!-- 3 Big Proof Cards -->
-  <rect x="76" y="360" width="356" height="176" rx="16" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-  <text x="106" y="400" class="mono" font-size="16" font-weight="600" fill="#8b949e">APFS FREE SPACE</text>
-  <text x="106" y="468" class="t" font-size="56" font-weight="800" fill="#3fb950">117.7 GB</text>
-  <text x="106" y="508" class="mono" font-size="18" fill="#c9d1d9">0.42 → 117.7 GB (280×)</text>
-
-  <rect x="462" y="360" width="356" height="176" rx="16" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-  <text x="492" y="400" class="mono" font-size="16" font-weight="600" fill="#8b949e">SWAP PRESSURE</text>
-  <text x="492" y="468" class="t" font-size="56" font-weight="800" fill="#58a6ff">0 MB</text>
-  <text x="492" y="508" class="mono" font-size="18" fill="#c9d1d9">2,464 → 0 MB (-100%)</text>
-
-  <rect x="848" y="360" width="356" height="176" rx="16" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-  <text x="878" y="400" class="mono" font-size="16" font-weight="600" fill="#8b949e">SSD WRITE SPEED</text>
-  <text x="878" y="468" class="t" font-size="56" font-weight="800" fill="#bc8cff">+27.3%</text>
-  <text x="878" y="508" class="mono" font-size="18" fill="#c9d1d9">1,355 → 1,725 MB/s</text>
-
-  <!-- Footer -->
-  <text x="76" y="592" class="mono" font-size="18" fill="#8b949e">github.com/bleshs/mac-tune</text>
-  <text x="1204" y="592" text-anchor="end" class="mono" font-size="18" fill="#8b949e">Claude Code · Codex · Cursor · Antigravity</text>
+  <defs><style>.s{font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}</style><linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121821"/><stop offset="1" stop-color="#0d1117"/></linearGradient><clipPath id="clip0"><rect x="264" y="384" width="592" height="48" rx="8"/></clipPath><clipPath id="clip1"><rect x="264" y="456" width="592" height="48" rx="8"/></clipPath><linearGradient id="usedg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d858f"/><stop offset="1" stop-color="#6e7681"/></linearGradient></defs>
+  <rect width="1280" height="640" fill="url(#bgg)"/>
+  <text x="80" y="144" class="s" font-size="96" font-weight="800" letter-spacing="-2" fill="#f0f6fc">mac-tune</text>
+  <!-- TAGLINE: final copy from README line 3; edit the three lines below to change it -->
+  <text x="80" y="224" class="s" font-size="44" font-weight="600" fill="#f0f6fc">System Data ate your SSD?</text>
+  <text x="80" y="276" class="s" font-size="34" fill="#9198a1">mac-tune finds what filled it, clears only what's safe to clear,</text>
+  <text x="80" y="320" class="s" font-size="34" fill="#9198a1">and benchmarks your Mac before and after.</text>
+  <text x="80" y="422.2" class="s" font-size="40" font-weight="600" fill="#f0f6fc">Before</text>
+  <rect x="264" y="384" width="592" height="48" rx="8" fill="#21262d"/>
+  <g clip-path="url(#clip0)">
+  <rect x="264" y="384" width="591.0" height="48" fill="url(#usedg)"/>
+  </g>
+  <rect x="264.5" y="384.5" width="591" height="47" rx="7.5" fill="none" stroke="#30363d"/>
+  <text x="1200" y="423.6" text-anchor="end" class="s" font-size="44" font-weight="600" fill="#9198a1">0.42 GB free</text>
+  <text x="80" y="494.2" class="s" font-size="40" font-weight="600" fill="#f0f6fc">After</text>
+  <rect x="264" y="456" width="592" height="48" rx="8" fill="#21262d"/>
+  <g clip-path="url(#clip1)">
+  <rect x="571.7" y="456" width="284.3" height="48" fill="#3fb950" fill-opacity="0.20"/>
+  <rect x="559.7" y="457" width="295.3" height="46" rx="7" fill="none" stroke="#3fb950" stroke-width="2"/>
+  <rect x="264" y="456" width="307.7" height="48" fill="url(#usedg)"/>
+  </g>
+  <text x="1200" y="495.6" text-anchor="end" class="s" font-size="44" font-weight="700" fill="#3fb950">117.7 GB free</text>
+  <text x="80" y="576" class="m" font-size="28" fill="#9198a1">github.com/bleshs/mac-tune</text>
+  <text x="1200" y="576" text-anchor="end" class="m" font-size="28" fill="#9198a1">AGENTS.md + SKILL.md</text>
 </svg>
