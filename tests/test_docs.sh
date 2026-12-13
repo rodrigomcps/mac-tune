@@ -21,7 +21,7 @@ done
 # 2. Every top-level CLI subcommand documented in README appears in mac-tune help
 HELP_OUT="$(bash bin/mac-tune help)"
 for cmd in audit battery benchmark compare guard archive doctor report; do
-  if printf '%s\n' "$HELP_OUT" | grep -qw "$cmd"; then
+  if grep -qw "$cmd" <<< "$HELP_OUT"; then
     ok "mac-tune help documents: $cmd"
   else
     fail "mac-tune help missing: $cmd"

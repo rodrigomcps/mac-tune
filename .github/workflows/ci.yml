@@ -92,11 +92,9 @@ jobs:
   python38:
     name: ubuntu-python-3.8
     runs-on: ubuntu-latest
+    container: python:3.8-slim
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.8"
       - name: Run Python unit tests on 3.8
         run: python3 -B -m unittest discover -s tests -p "test_*.py"

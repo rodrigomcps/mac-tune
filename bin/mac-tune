@@ -87,7 +87,8 @@ doctor_rows() {
   if command -v brew >/dev/null 2>&1; then brewp="$(brew --prefix 2>/dev/null)"; else brewp="none"; fi
   printf 'homebrew_prefix\t%s\n' "${brewp:-none}"
   if command -v pmset >/dev/null 2>&1; then
-    if pmset -g batt 2>/dev/null | grep -q "InternalBattery"; then batt="yes"; else batt="no"; fi
+    batt_out="$(pmset -g batt 2>/dev/null || true)"
+    case "$batt_out" in *InternalBattery*) batt="yes" ;; *) batt="no" ;; esac
   else
     batt="unknown"
   fi
