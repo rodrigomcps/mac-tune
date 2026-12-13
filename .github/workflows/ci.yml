@@ -22,7 +22,7 @@ jobs:
       matrix:
         os: [macos-26, macos-15, macos-15-intel, ubuntu-latest]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Homebrew has no Intel bottles any more and compiling ShellCheck takes longer than the job timeout,
       # so a Mac without it gets the official release binary.
@@ -95,6 +95,6 @@ jobs:
     container: python:3.8-slim
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run Python unit tests on 3.8
         run: python3 -B -m unittest discover -s tests -p "test_*.py"
