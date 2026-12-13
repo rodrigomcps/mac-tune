@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+
+      # Homebrew has no Intel bottles any more and compiling ShellCheck takes longer than the job timeout,
+      # so a Mac without it gets the official release binary.
+      - name: Install ShellCheck
+        if: runner.os == 'macOS'
+        run: |
+          command -v shellcheck && exit 0
+          v=v0.12.0
+          curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/$v/shellcheck-$v.darwin.$(uname -m | sed 's/arm64/aarch64/').tar.gz" | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-$v" >> "$GITHUB_PATH"
+
+      # The runners have passwordless sudo, so the suite also runs the guard as root against its fake tree.
+      - name: Tests
+        if: runner.os != 'macOS'
+        run: bash tests/run.sh
+
+      - name: Tests with the system bash 3.2, plus a live smoke run
+        if: runner.os == 'macOS'
+        run: /bin/bash tests/run.sh --live
+
+      - name: Guard install over a v1.0.0 copy, reinstall and uninstall as root
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          LOG=/var/log/mac-tune-guard.log
+          wait_for_log_line() {
+            for _ in $(seq 1 60); do
+              if sudo test -s "$LOG"; then return 0; fi
+              sleep 1
+            done
+            echo "the guard wrote nothing to $LOG"; return 1
+          }
+          sudo rm -f "$LOG"
+          # a v1.0.0 install, loaded and running from where v1.0.0 put it: --install has to move it
+          sudo install -d /usr/local/bin
+          sudo install -m 755 scripts/guard.sh /usr/local/bin/mac-tune-guard
+          /bin/bash scripts/guard.sh --print-plist --interval 3600 \
+            | sed 's|/Library/PrivilegedHelperTools/mac-tune-guard|/usr/local/bin/mac-tune-guard|' \
+            | sudo tee /Library/LaunchDaemons/com.mactune.guard.plist >/dev/null
+          sudo launchctl bootstrap system /Library/LaunchDaemons/com.mactune.guard.plist
+          sudo launchctl print system/com.mactune.guard | grep "/usr/local/bin/mac-tune-guard"
+          wait_for_log_line
+          sudo rm -f "$LOG"
+
+          sudo /bin/bash scripts/guard.sh --install --interval 3600
+          test -x /Library/PrivilegedHelperTools/mac-tune-guard
+          test ! -e /usr/local/bin/mac-tune-guard
+          plutil -lint /Library/LaunchDaemons/com.mactune.guard.plist
+          sudo launchctl print system/com.mactune.guard | grep "/Library/PrivilegedHelperTools/mac-tune-guard"
+          wait_for_log_line
+
+          # installing over a job that is already loaded, and a fresh pass after it
+          sudo rm -f "$LOG"
+          sudo /bin/bash scripts/guard.sh --install
+          grep -q "<integer>600</integer>" /Library/LaunchDaemons/com.mactune.guard.plist
+          wait_for_log_line
+          sudo cat "$LOG"
+          if sudo grep -q FAILED "$LOG"; then echo "a clean failed"; exit 1; fi
+          /bin/bash scripts/guard.sh --status
+
+          sudo /bin/bash scripts/guard.sh --uninstall
+          test ! -e /Library/PrivilegedHelperTools/mac-tune-guard
+          test ! -e /Library/LaunchDaemons/com.mactune.guard.plist
+          if sudo launchctl print system/com.mactune.guard >/dev/null 2>&1; then echo "job still loaded"; exit 1; fi
+          /bin/bash scripts/guard.sh --status | grep "Not installed."
