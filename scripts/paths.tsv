@@ -1,0 +1,34 @@
+id	tier	threshold_mb	scope	guard	tcc	path_glob	action_hint
+uarpd_assets	1	512	system	yes	no	/private/var/db/accessoryupdater/uarpd/assets	macOS accessory-firmware leak; mac-tune guard --dry-run
+photos_spotlight	1	1024	user	yes	yes	~/Pictures/Photos Library.photoslibrary/database/search/Spotlight/SpotlightKnowledgeEvents	Photos Spotlight journal; mac-tune guard --dry-run (daemon may lack FDA)
+homebrew_logs_arm	1	50	system	yes	no	/opt/homebrew/var/log	Homebrew service logs (Apple Silicon); mac-tune guard --dry-run
+homebrew_logs_intel	1	50	system	yes	no	/usr/local/var/log	Homebrew service logs (Intel); mac-tune guard --dry-run
+updater_caches	1	100	user	yes	no	~/Library/Caches/*-updater	stale Electron/Sparkle updater caches; mac-tune guard --dry-run
+root_trash	1	100	system	yes	no	/private/var/root/.Trash	hidden root Trash; mac-tune guard --dry-run (needs sudo)
+cloudkit_bird	2	1024	user	no	no	~/Library/Caches/CloudKit/com.apple.bird	iCloud Drive cache; only when brctl status shows nothing pending: killall bird, then remove (never guarded)
+idleassetsd	2	1024	system	no	no	/Library/Application Support/com.apple.idleassetsd/Customer	aerial wallpaper/screensaver videos; turn off dynamic aerials (they return if re-enabled)
+docker_raw	2	2048	user	no	no	~/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw	Docker disk image (allocated size); docker system df, docker system prune
+orbstack	2	2048	user	no	no	~/.orbstack	OrbStack data; orb prune or OrbStack settings
+ollama_models	2	2048	user	no	no	~/.ollama/models	Ollama models; ollama list, ollama rm MODEL
+lmstudio_models	2	2048	user	no	no	~/.lmstudio/models	LM Studio models; remove unused models in LM Studio
+claude_vm_bundles	2	1024	user	no	no	~/Library/Application Support/Claude/vm_bundles	Claude desktop VM bundles; remove from the app when unused
+xcode_derived	1	1024	user	no	no	~/Library/Developer/Xcode/DerivedData	Xcode build cache (regenerates); Xcode > Settings > Locations or remove the folder
+xcode_archives	2	1024	user	no	no	~/Library/Developer/Xcode/Archives	Xcode archives (may hold dSYMs you need); Organizer > Archives
+xcode_devicesupport	1	1024	user	no	no	~/Library/Developer/Xcode/iOS DeviceSupport	iOS DeviceSupport symbols (regenerate on next connect); remove old versions
+coresimulator	2	2048	user	no	no	~/Library/Developer/CoreSimulator/Devices	simulator devices; xcrun simctl delete unavailable
+sim_runtimes	2	2048	system	no	no	/Library/Developer/CoreSimulator/Volumes	simulator runtimes; xcrun simctl runtime list, xcrun simctl runtime delete
+homebrew_cache	1	500	user	no	no	~/Library/Caches/Homebrew	Homebrew downloads; brew cleanup --prune=all
+huggingface_cache	1	2048	user	no	no	~/.cache/huggingface/hub	Hugging Face download cache (large re-downloads); huggingface-cli delete-cache
+npm_cache	1	500	user	no	no	~/.npm/_cacache	npm cache; npm cache clean --force
+pnpm_store	1	500	user	no	no	~/Library/pnpm/store	pnpm store; pnpm store prune
+yarn_cache	1	500	user	no	no	~/Library/Caches/Yarn	Yarn cache; yarn cache clean
+pip_cache	1	500	user	no	no	~/Library/Caches/pip	pip cache; pip cache purge
+uv_cache	1	500	user	no	no	~/.cache/uv	uv cache; uv cache prune
+gobuild_cache	1	500	user	no	no	~/Library/Caches/go-build	Go build cache; go clean -cache
+cargo_registry	1	500	user	no	no	~/.cargo/registry	Cargo registry; cargo cache --autoclean (cargo-cache)
+gradle_cache	1	500	user	no	no	~/.gradle/caches	Gradle caches; stop daemons (gradle --stop), then remove
+m2_repo	1	500	user	no	no	~/.m2/repository	Maven repository; mvn dependency:purge-local-repository
+ios_backups	2	1024	user	no	yes	~/Library/Application Support/MobileSync/Backup	iPhone/iPad backups (personal data, always ask); Finder > device > Manage Backups
+macos_installers	2	1024	system	no	no	/Applications/Install macOS*.app	macOS installer apps; delete when no longer needed
+mail_downloads	2	500	user	no	yes	~/Library/Containers/com.apple.mail/Data/Library/Mail Downloads	Mail attachment copies; safe to remove when Mail is closed
+syncthing_index	info	0	user	no	no	~/Library/Application Support/Syncthing/index-v2	Syncthing index; feeds the cloud-overlap check in mac-tune battery

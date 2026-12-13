@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Test stub for sysctl (tests/stubs is put first on PATH). Prints canned macOS output and logs its argv.
+if [ -n "${STUB_LOG:-}" ]; then printf '%s\n' "sysctl $*" >> "$STUB_LOG"; fi
+n=""
+for a in "$@"; do [ "$a" = "-n" ] || n="$a"; done
+case "$n" in
+  machdep.cpu.brand_string) echo "Apple M4" ;;
+  hw.model) echo "Mac16,12" ;;
+  hw.memsize) echo "17179869184" ;;
+  hw.optional.arm64) echo "1" ;;
+  vm.swapusage) echo "total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)" ;;
+  *) echo "sysctl: unknown oid '$n'" >&2; exit 1 ;;
+esac

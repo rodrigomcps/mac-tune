@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Test stub for csrutil (tests/stubs is put first on PATH). Prints canned macOS output and logs its argv.
+if [ -n "${STUB_LOG:-}" ]; then printf '%s\n' "csrutil $*" >> "$STUB_LOG"; fi
+case "${1:-}" in
+  status) echo "System Integrity Protection status: enabled." ;;
+  *) echo "csrutil: stub only supports status" >&2; exit 1 ;;
+esac

@@ -81,10 +81,20 @@ jobs:
           wait_for_log_line
           sudo cat "$LOG"
           if sudo grep -q FAILED "$LOG"; then echo "a clean failed"; exit 1; fi
-          /bin/bash scripts/guard.sh --status
+          /bin/bash bin/mac-tune guard --status
 
           sudo /bin/bash scripts/guard.sh --uninstall
           test ! -e /Library/PrivilegedHelperTools/mac-tune-guard
           test ! -e /Library/LaunchDaemons/com.mactune.guard.plist
           if sudo launchctl print system/com.mactune.guard >/dev/null 2>&1; then echo "job still loaded"; exit 1; fi
-          /bin/bash scripts/guard.sh --status | grep "Not installed."
+          /bin/bash bin/mac-tune guard --status | grep "Not installed."
+
+  python38:
+    name: ubuntu-python-3.8
+    runs-on: ubuntu-latest
+    container: python:3.8-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Python unit tests on 3.8
+        run: python3 -B -m unittest discover -s tests -p "test_*.py"

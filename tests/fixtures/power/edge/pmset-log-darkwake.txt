@@ -1,0 +1,100 @@
+2026-12-12 07:00:00 +0000 Wake                	Wake from Deep Idle [CDNVA] : due to UserActivity Using BATT (Charge:95%)
+2026-12-12 09:00:01 +0000 Wake Requests       	[*process=mDNSResponder request=Maintenance deltaSecs=7200]
+2026-12-12 23:00:00 +0000 Sleep               	Entering Sleep state due to 'Clamshell Sleep': Using Batt (Charge:80%) 600 secs
+2026-12-12 23:10:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:80%) 20 secs
+2026-12-12 23:10:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:80%) 580 secs
+2026-12-12 23:20:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:80%) 20 secs
+2026-12-12 23:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:80%) 580 secs
+2026-12-12 23:30:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty smc.70070000 wifibt/ Using BATT (Charge:80%) 20 secs
+2026-12-12 23:30:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:80%) 580 secs
+2026-12-12 23:40:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:79%) 20 secs
+2026-12-12 23:40:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:79%) 580 secs
+2026-12-12 23:50:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:79%) 20 secs
+2026-12-12 23:50:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:79%) 580 secs
+2026-12-13 00:00:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to rtc/Maintenance Using BATT (Charge:79%) 20 secs
+2026-12-13 00:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:79%) 580 secs
+2026-12-13 00:10:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:78%) 20 secs
+2026-12-13 00:10:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:78%) 580 secs
+2026-12-13 00:20:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:78%) 20 secs
+2026-12-13 00:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:78%) 580 secs
+2026-12-13 00:30:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to NUB.SPMI0.SW3 RTC/SleepService Using BATT (Charge:78%) 20 secs
+2026-12-13 00:30:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:78%) 580 secs
+2026-12-13 00:40:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:77%) 20 secs
+2026-12-13 00:40:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:77%) 580 secs
+2026-12-13 00:50:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:77%) 20 secs
+2026-12-13 00:50:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:77%) 580 secs
+2026-12-13 01:00:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to EC.ARPT/ Using BATT (Charge:77%) 20 secs
+2026-12-13 01:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:77%) 580 secs
+2026-12-13 01:10:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:76%) 20 secs
+2026-12-13 01:10:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:76%) 580 secs
+2026-12-13 01:20:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:76%) 20 secs
+2026-12-13 01:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:76%) 580 secs
+2026-12-13 01:30:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty smc.70070000 wifibt/ Using BATT (Charge:76%) 20 secs
+2026-12-13 01:30:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:76%) 580 secs
+2026-12-13 01:40:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:75%) 20 secs
+2026-12-13 01:40:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:75%) 580 secs
+2026-12-13 01:50:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:75%) 20 secs
+2026-12-13 01:50:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:75%) 580 secs
+2026-12-13 02:00:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to rtc/Maintenance Using BATT (Charge:75%) 20 secs
+2026-12-13 02:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:75%) 580 secs
+2026-12-13 02:10:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:74%) 20 secs
+2026-12-13 02:10:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:74%) 580 secs
+2026-12-13 02:20:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:74%) 20 secs
+2026-12-13 02:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:74%) 580 secs
+2026-12-13 02:30:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to NUB.SPMI0.SW3 RTC/SleepService Using BATT (Charge:74%) 20 secs
+2026-12-13 02:30:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:74%) 580 secs
+2026-12-13 02:40:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:73%) 20 secs
+2026-12-13 02:40:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:73%) 580 secs
+2026-12-13 02:50:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:73%) 20 secs
+2026-12-13 02:50:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:73%) 580 secs
+2026-12-13 03:00:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to EC.ARPT/ Using BATT (Charge:73%) 20 secs
+2026-12-13 03:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:73%) 580 secs
+2026-12-13 03:10:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:72%) 20 secs
+2026-12-13 03:10:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:72%) 580 secs
+2026-12-13 03:20:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:72%) 20 secs
+2026-12-13 03:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:72%) 580 secs
+2026-12-13 03:30:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty smc.70070000 wifibt/ Using BATT (Charge:72%) 20 secs
+2026-12-13 03:30:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:72%) 580 secs
+2026-12-13 03:40:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:71%) 20 secs
+2026-12-13 03:40:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:71%) 580 secs
+2026-12-13 03:50:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:71%) 20 secs
+2026-12-13 03:50:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:71%) 580 secs
+2026-12-13 04:00:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to rtc/Maintenance Using BATT (Charge:71%) 20 secs
+2026-12-13 04:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:71%) 580 secs
+2026-12-13 04:10:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:70%) 20 secs
+2026-12-13 04:10:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:70%) 580 secs
+2026-12-13 04:20:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:70%) 20 secs
+2026-12-13 04:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:70%) 580 secs
+2026-12-13 04:30:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to NUB.SPMI0.SW3 RTC/SleepService Using BATT (Charge:70%) 20 secs
+2026-12-13 04:30:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:70%) 580 secs
+2026-12-13 04:40:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:69%) 20 secs
+2026-12-13 04:40:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:69%) 580 secs
+2026-12-13 04:50:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:69%) 20 secs
+2026-12-13 04:50:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:69%) 580 secs
+2026-12-13 05:00:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to EC.ARPT/ Using BATT (Charge:69%) 20 secs
+2026-12-13 05:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:69%) 580 secs
+2026-12-13 05:10:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:68%) 20 secs
+2026-12-13 05:10:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:68%) 580 secs
+2026-12-13 05:20:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:68%) 20 secs
+2026-12-13 05:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:68%) 580 secs
+2026-12-13 05:30:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty smc.70070000 wifibt/ Using BATT (Charge:68%) 20 secs
+2026-12-13 05:30:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:68%) 580 secs
+2026-12-13 05:40:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:67%) 20 secs
+2026-12-13 05:40:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:67%) 580 secs
+2026-12-13 05:50:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:67%) 20 secs
+2026-12-13 05:50:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:67%) 580 secs
+2026-12-13 06:00:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to rtc/Maintenance Using BATT (Charge:67%) 20 secs
+2026-12-13 06:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:67%) 580 secs
+2026-12-13 06:10:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:66%) 20 secs
+2026-12-13 06:10:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:66%) 580 secs
+2026-12-13 06:20:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:66%) 20 secs
+2026-12-13 06:20:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:66%) 580 secs
+2026-12-13 06:30:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to NUB.SPMI0.SW3 RTC/SleepService Using BATT (Charge:66%) 20 secs
+2026-12-13 06:30:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:66%) 580 secs
+2026-12-13 06:40:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:65%) 20 secs
+2026-12-13 06:40:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:65%) 580 secs
+2026-12-13 06:50:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to SMC.OutboxNotEmpty wifibt/ Using BATT (Charge:65%) 20 secs
+2026-12-13 06:50:20 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep': Using BATT (Charge:65%) 580 secs
+2026-12-13 07:00:00 +0000 Wake                	Wake from Deep Idle [CDNVA] : due to EC.LidOpen/Lid Open Using BATT (Charge:65%)
+2026-12-13 07:05:00 +0000 Assertions          	PID 412(corespeechd) Created PreventUserIdleSystemSleep "Hey Siri" 00:00:00 id:0x1
+2026-12-13 07:06:00 +0000 Assertions          	PID 691(nsurlsessiond) Created SystemIsActive "NSURLSessionTask" 00:00:00 id:0x2

@@ -137,7 +137,11 @@ class Benchmarks(unittest.TestCase):
 
     def test_sqlite_and_cpu_bench(self):
         self.assertEqual(sorted(benchmark.bench_sqlite(n_tx=20)), ["median_tx_ms", "p95_tx_ms", "tx_per_sec"])
-        self.assertEqual(sorted(benchmark.bench_cpu()), ["single_core_mb_s", "single_core_ms"])
+        cpu = benchmark.bench_cpu(rounds=5, size_mb=1)
+        self.assertEqual(sorted(cpu), ["cpu_rounds", "single_core_mb_s", "single_core_ms", "single_core_range_mb_s"])
+        low, high = cpu["single_core_range_mb_s"]
+        self.assertTrue(0 < low <= cpu["single_core_mb_s"] <= high)
+        self.assertEqual(cpu["cpu_rounds"], 5)
 
     def test_a_failing_benchmark_is_recorded_not_raised(self):
         def disk_full():
@@ -147,27 +151,104 @@ class Benchmarks(unittest.TestCase):
 
 
 class Compare(unittest.TestCase):
+    def row(self, table, label):
+        rows = [ln for ln in table.splitlines() if ln.startswith(f"| {label} |")]
+        return rows[0] if rows else None
+
     def test_case_study_table(self):
         with open(CASE_STUDY, encoding="utf-8") as f:
             stages = json.load(f)["stages"]
         table = benchmark.compare_table(stages["before"], stages["post_reboot"]).splitlines()
-        self.assertEqual(table[0], "| Metric | Before | After | Delta |")
-        self.assertIn("| APFS Free Space | 0.4 GB | 117.7 GB | +117.3 GB (+27926.2%) |", table)
-        self.assertIn("| Swap Used | 2,463.6 MB | 0.0 MB | -2,463.6 MB (-100.0%) |", table)
-        self.assertIn("| Mounted DMGs | 4 | 0 | -4 (-100.0%) |", table)
+        self.assertEqual(table[0], "| Metric | Before | After | Delta | Verdict |")
+        # a 0.42 GB base is under 1% of 117.7 GB: no "+27926.2%" vanity number
+        self.assertIn("| APFS Free Space | 0.4 GB | 117.7 GB | +117.3 GB | better |", table)
+        self.assertIn("| Swap Used | 2,463.6 MB | 0.0 MB | -2,463.6 MB (-100.0%) | better |", table)
+        self.assertIn("| Mounted DMGs | 4 | 0 | -4 (-100.0%) | better |", table)
+        # percentages change in points, never in a percent of a percent
+        self.assertIn("| Memory Free | 53% | 71% | +18 pp | better |", table)
+        self.assertIn("| APFS Used | 99.8% | 52.0% | -47.9 pp | better |", table)
+        self.assertNotIn("27926", "\n".join(table))
+
+    def test_case_study_renamed_cached_read_key(self):
+        with open(CASE_STUDY, encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertIn("seq_read_cached_v1_invalid_mb_s", data["_notes"])
+        for stage in data["stages"].values():
+            self.assertNotIn("seq_read_nocache_mb_s", stage["benchmarks"])
+            self.assertIn("seq_read_cached_v1_invalid_mb_s", stage["benchmarks"])
+        self.assertNotIn("seq_read_nocache", json.dumps(data))
 
     def test_rows_missing_or_failed_on_either_side_are_left_out(self):
         before = {"disk": {"container_free_gb": 1.0}, "bench_disk": {"error": "OSError: disk full"}}
         after = {"disk": {"container_free_gb": 3.5}, "bench_disk": {"seq_write_mb_s": 900.0}}
         table = benchmark.compare_table(before, after).splitlines()
-        self.assertEqual(table[2:], ["| APFS Free Space | 1.0 GB | 3.5 GB | +2.5 GB (+250.0%) |"])
+        self.assertEqual(table[2:], ["| APFS Free Space | 1.0 GB | 3.5 GB | +2.5 GB (+250.0%) | better |"])
 
     def test_cached_read_figures_from_v1_0_0_are_not_compared(self):
-        old = {"bench_disk": {"seq_read_nocache_mb_s": 15501.1, "seq_write_mb_s": 1355.3}}
-        new = {"bench_disk": {"seq_read_uncached_mb_s": 1300.0, "seq_write_mb_s": 1724.6}}
+        old = {"bench_disk": {"seq_read_cached_v1_invalid_mb_s": 15501.1, "seq_read_nocache_mb_s": 15501.1,
+                              "seq_write_mb_s": 1000.0}}
+        new = {"bench_disk": {"seq_read_uncached_mb_s": 1300.0, "seq_write_mb_s": 1200.0}}
         table = benchmark.compare_table(old, new)
         self.assertNotIn("Seq Read", table)
-        self.assertIn("| SSD Seq Write (F_FULLFSYNC) | 1,355.3 MB/s | 1,724.6 MB/s | +369.3 MB/s (+27.2%) |", table)
+        self.assertIn("| SSD Seq Write (F_FULLFSYNC) | 1,000.0 MB/s | 1,200.0 MB/s | +200.0 MB/s (+20.0%) | better |",
+                      table)
+
+    def test_direction_aware_verdicts(self):
+        a = {"memory": {"swap_used_mb": 100.0, "memory_free_pct": 40}, "bench_disk": {"small_files_1000_ms": 90.0}}
+        b = {"memory": {"swap_used_mb": 500.0, "memory_free_pct": 40}, "bench_disk": {"small_files_1000_ms": 80.0}}
+        t = benchmark.compare_table(a, b)
+        self.assertTrue(self.row(t, "Swap Used").endswith("| worse |"))
+        self.assertTrue(self.row(t, "Metadata 1k Files").endswith("| better |"))
+        self.assertEqual(self.row(t, "Memory Free"), "| Memory Free | 40% | 40% | 0 pp | — |")
+        t = benchmark.compare_table({"memory": {"wired_mb": 1.0}}, {"memory": {"wired_mb": 2.0}})
+        self.assertTrue(self.row(t, "Wired RAM").endswith("| — |"))  # no better direction
+
+    def test_overlapping_ranges_are_noise(self):
+        a = {"bench_disk": {"seq_write_mb_s": 1355.3, "seq_write_range_mb_s": [294.0, 1615.0]}}
+        b = {"bench_disk": {"seq_write_mb_s": 1724.6, "seq_write_range_mb_s": [1100.0, 1800.0]}}
+        self.assertTrue(self.row(benchmark.compare_table(a, b), "SSD Seq Write (F_FULLFSYNC)").endswith("| ~ noise |"))
+        b["bench_disk"]["seq_write_range_mb_s"] = [1700.0, 1800.0]
+        self.assertTrue(self.row(benchmark.compare_table(a, b), "SSD Seq Write (F_FULLFSYNC)").endswith("| better |"))
+        del a["bench_disk"]["seq_write_range_mb_s"]  # v1 report: no range, plain verdict
+        self.assertTrue(self.row(benchmark.compare_table(a, b), "SSD Seq Write (F_FULLFSYNC)").endswith("| better |"))
+
+    def test_suppressed_relative_percent(self):
+        t = benchmark.compare_table({"memory": {"swap_used_mb": 0.5}}, {"memory": {"swap_used_mb": 100.0}})
+        self.assertEqual(self.row(t, "Swap Used"), "| Swap Used | 0.5 MB | 100.0 MB | +99.5 MB | worse |")
+        t = benchmark.compare_table({"memory": {"swap_used_mb": 1.0}}, {"memory": {"swap_used_mb": 100.0}})
+        self.assertIn("(+9900.0%)", self.row(t, "Swap Used"))  # exactly 1%: still shown
+
+    def test_power_rows(self):
+        a = {"power": {"darkwake_ratio": 6.0, "sleep_drain_pct_per_hr_24h": 4.1, "sleep_battery_hours": 8.0,
+                       "live_draw_w": 18.4, "live_draw_range_w": [16.9, 29.0]}}
+        b = {"power": {"darkwake_ratio": 1.5, "sleep_drain_pct_per_hr_24h": 0.8, "sleep_battery_hours": 7.0,
+                       "live_draw_w": 9.0, "live_draw_range_w": [8.5, 9.5]}}
+        t = benchmark.compare_table(a, b)
+        self.assertEqual(self.row(t, "DarkWake/UserWake"),
+                         "| DarkWake/UserWake | 6.0 × | 1.5 × | -4.5 × (-75.0%) | better |")
+        self.assertTrue(self.row(t, "Sleep Drain").endswith("| better |"))
+        self.assertIn("-3.3 %/h", self.row(t, "Sleep Drain"))
+        self.assertTrue(self.row(t, "Live Draw (indicative)").endswith("| better |"))
+        b["power"]["sleep_battery_hours"] = 5.9
+        self.assertTrue(self.row(benchmark.compare_table(a, b), "Sleep Drain").endswith("| insufficient data |"))
+        del b["power"]["sleep_battery_hours"]
+        self.assertTrue(self.row(benchmark.compare_table(a, b), "Sleep Drain").endswith("| insufficient data |"))
+
+    def test_power_rows_skipped_when_either_side_is_null(self):
+        a = {"power": None, "disk": {"container_free_gb": 1.0}}
+        b = {"power": {"darkwake_ratio": 1.5, "live_draw_w": None}, "disk": {"container_free_gb": 2.0}}
+        t = benchmark.compare_table(a, b)
+        self.assertNotIn("DarkWake", t)
+        self.assertNotIn("Live Draw", t)
+        self.assertIn("APFS Free Space", t)
+
+    def test_v1_and_v2_reports_compare(self):
+        v1 = {"disk": {"container_free_gb": 10.0}, "bench_cpu": {"single_core_mb_s": 800.0}}
+        v2 = {"schema_version": 2, "tool_version": "2.0.0", "disk": {"container_free_gb": 20.0},
+              "bench_cpu": {"single_core_mb_s": 880.0, "single_core_range_mb_s": [850.0, 900.0]}, "power": None}
+        t = benchmark.compare_table(v1, v2)
+        self.assertIn("| APFS Free Space | 10.0 GB | 20.0 GB | +10.0 GB (+100.0%) | better |", t)
+        self.assertTrue(self.row(t, "CPU Single-Core").endswith("| better |"))
 
     def test_runs_with_different_sizes_are_not_compared(self):
         a = {"bench_disk": {"seq_write_mb_s": 900.0, "seq_size_mb": 64, "small_files_1000_ms": 90.0}}
@@ -183,7 +264,94 @@ class Compare(unittest.TestCase):
 
     def test_zero_baseline_has_no_percentage(self):
         table = benchmark.compare_table({"disk": {"mounted_dmgs": 0}}, {"disk": {"mounted_dmgs": 2}})
-        self.assertIn("| Mounted DMGs | 0 | 2 | +2 |", table.splitlines())
+        self.assertIn("| Mounted DMGs | 0 | 2 | +2 | worse |", table.splitlines())
+
+
+class Report(unittest.TestCase):
+    def patched(self, **attrs):
+        real = {k: getattr(benchmark, k) for k in attrs}
+        for k, v in attrs.items():
+            setattr(benchmark, k, v)
+        return real
+
+    def restore(self, real):
+        for k, v in real.items():
+            setattr(benchmark, k, v)
+
+    def test_login_items_are_opt_in(self):
+        calls = []
+
+        def fake_run(args, timeout=25):
+            calls.append(args[0])
+            return "7" if args[0] == "osascript" else ""
+
+        real = self.patched(run=fake_run)
+        try:
+            res = benchmark.bg_metrics()
+            self.assertNotIn("osascript", calls)
+            self.assertIsNone(res["login_items_count"])
+            self.assertEqual(res["login_items_note"], "pass --login-items")
+            res = benchmark.bg_metrics(login_items=True)
+            self.assertIn("osascript", calls)
+            self.assertEqual(res["login_items_count"], 7)
+            self.assertNotIn("login_items_note", res)
+        finally:
+            self.restore(real)
+
+    def fake_collect(self, power_fn):
+        real = self.patched(run=lambda args, timeout=25: "", bench_io=lambda size_mb: {"seq_size_mb": size_mb},
+                            bench_sqlite=lambda: {}, bench_cpu=lambda: {}, power_metrics=power_fn)
+        try:
+            return benchmark.collect(1)
+        finally:
+            self.restore(real)
+
+    def test_schema_version_tool_version_and_power(self):
+        rep = self.fake_collect(lambda: {"has_battery": False, "live_draw_w": None})
+        self.assertEqual(rep["schema_version"], 2)
+        with open(os.path.join(REPO, "VERSION"), encoding="utf-8") as f:
+            self.assertEqual(rep["tool_version"], f.read().strip())
+        self.assertEqual(rep["power"], {"has_battery": False, "live_draw_w": None})
+        self.assertIsNone(rep["cpu_bg"]["login_items_count"])
+
+    def test_power_failure_still_yields_a_full_report(self):
+        rep = self.fake_collect(lambda: None)
+        self.assertIsNone(rep["power"])
+        for key in ("system", "disk", "memory", "cpu_bg", "bench_disk", "bench_sqlite", "bench_cpu"):
+            self.assertIn(key, rep)
+
+    def test_power_metrics_never_raises(self):
+        real_path = list(sys.path)
+        real_mod = sys.modules.pop("power", None)
+        sys.modules["power"] = None  # makes `import power` raise ImportError
+        try:
+            self.assertIsNone(benchmark.power_metrics())
+        finally:
+            del sys.modules["power"]
+            if real_mod is not None:
+                sys.modules["power"] = real_mod
+            sys.path[:] = real_path
+
+    def test_power_metrics_on_a_mac_without_battery(self):
+        res = benchmark.power_metrics()  # Linux CI / VM: commands missing -> no battery, all fields None
+        if sys.platform == "darwin" and res and res.get("has_battery"):
+            self.skipTest("this Mac has a battery")
+        self.assertIsNotNone(res)
+        self.assertFalse(res["has_battery"])
+        self.assertIsNone(res["live_draw_w"])
+
+    def test_purgeable(self):
+        text = "   Purgeable Space:  12.3 GB (12300000000 Bytes) (exactly 1)"
+        self.assertEqual(benchmark.parse_purgeable(text), 12.3)
+        self.assertIsNone(benchmark.parse_purgeable(DISKUTIL_APFS))
+
+    def test_tool_version_fallback(self):
+        real = benchmark.HERE
+        benchmark.HERE = "/nonexistent/scripts"
+        try:
+            self.assertEqual(benchmark.tool_version(), "2.0.0")
+        finally:
+            benchmark.HERE = real
 
 
 class CommandLine(unittest.TestCase):
@@ -199,7 +367,7 @@ class CommandLine(unittest.TestCase):
                     json.dump({"disk": {"container_free_gb": free}}, f)
             res = self.cli("--compare", a, b)
         self.assertEqual(res.returncode, 0)
-        self.assertIn("| APFS Free Space | 1.0 GB | 2.0 GB | +1.0 GB (+100.0%) |", res.stdout)
+        self.assertIn("| APFS Free Space | 1.0 GB | 2.0 GB | +1.0 GB (+100.0%) | better |", res.stdout)
 
     def test_compare_explains_a_missing_or_broken_file(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -223,7 +391,7 @@ class CommandLine(unittest.TestCase):
                 raise OSError(errno.ENOSPC, "No space left on device")
 
             benchmark.os.replace, benchmark.platform.system = disk_full, lambda: "Darwin"
-            benchmark.collect = lambda size_mb: {"disk": {}, "memory": {}, "bench_disk": {}}
+            benchmark.collect = lambda size_mb, login_items=False: {"disk": {}, "memory": {}, "bench_disk": {}}
             argv, sys.argv = sys.argv, ["benchmark.py", "--out", out]
             try:
                 with self.assertRaises(SystemExit) as ctx:

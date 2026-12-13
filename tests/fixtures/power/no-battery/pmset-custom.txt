@@ -1,0 +1,7 @@
+AC Power:
+ Sleep On Power Button 1
+ powernap             1
+ displaysleep         10
+ womp                 1
+ sleep                1
+ tcpkeepalive         1

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Test stub for launchctl (tests/stubs is put first on PATH). Prints canned macOS output and logs its argv.
+if [ -n "${STUB_LOG:-}" ]; then printf '%s\n' "launchctl $*" >> "$STUB_LOG"; fi
+case "${1:-}" in
+  list) printf "PID\tStatus\tLabel\n-\t0\tcom.apple.Finder\n812\t0\tcom.example.helper\n" ;;
+  print) echo "Could not find service \"${2:-}\" in domain for system" >&2; exit 113 ;;
+  *) echo "launchctl stub: $*" ;;
+esac

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Test stub for mdutil (tests/stubs is put first on PATH). Prints canned macOS output and logs its argv.
+if [ -n "${STUB_LOG:-}" ]; then printf '%s\n' "mdutil $*" >> "$STUB_LOG"; fi
+echo "/:"
+echo "	Indexing enabled."

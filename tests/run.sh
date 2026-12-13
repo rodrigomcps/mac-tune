@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Runs every check in one go: syntax, unit tests, script tests, and ShellCheck when it is installed.
+# Runs every check in one go: syntax, unit tests, script tests, asset sync, docs checks, and ShellCheck.
 # The default run writes only to temporary folders, on macOS or Linux.
-# --live adds a smoke run of the real scripts on this Mac: audit.sh, guard.sh --dry-run and a small
-# benchmark. It deletes nothing; the benchmark writes and removes its own temporary files.
+# --live adds a smoke run of the real CLI and scripts on this Mac; it deletes nothing.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
@@ -26,20 +25,32 @@ step() {
 
 syntax() {
   local f
-  for f in scripts/*.sh tests/*.sh; do "$BASH" -n "$f" || return 1; done
+  for f in bin/mac-tune scripts/*.sh tests/*.sh tests/stubs/*; do
+    [ -f "$f" ] || continue
+    "$BASH" -n "$f" || return 1
+  done
   python3 -c 'import ast, sys; [ast.parse(open(p, encoding="utf-8").read(), p) for p in sys.argv[1:]]' \
-    scripts/benchmark.py tests/test_benchmark.py
+    scripts/benchmark.py scripts/power.py tools/build_assets.py tests/test_benchmark.py tests/test_power.py
 }
 
 live() {
   local out
   out="$(mktemp -d)" || return 1
-  "$BASH" scripts/audit.sh > "$out/audit.txt" || { rm -rf "$out"; return 1; }
+  "$BASH" bin/mac-tune doctor --json > "$out/doctor.json" || { rm -rf "$out"; return 1; }
+  python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "$out/doctor.json" || { rm -rf "$out"; return 1; }
+  "$BASH" bin/mac-tune battery --json > "$out/battery.json" || { rm -rf "$out"; return 1; }
+  python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "$out/battery.json" || { rm -rf "$out"; return 1; }
+  "$BASH" bin/mac-tune audit --fast > "$out/audit.txt" || { rm -rf "$out"; return 1; }
+  grep -q "Full Disk Access:" "$out/audit.txt" || { rm -rf "$out"; return 1; }
   grep -q "=== MEMORY, SWAP & BACKGROUND LOAD ===" "$out/audit.txt" || { rm -rf "$out"; return 1; }
-  "$BASH" scripts/guard.sh --dry-run || { rm -rf "$out"; return 1; }
+  "$BASH" bin/mac-tune audit --fast --json > "$out/audit.json" || { rm -rf "$out"; return 1; }
+  python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "$out/audit.json" || { rm -rf "$out"; return 1; }
+  "$BASH" bin/mac-tune guard --dry-run || { rm -rf "$out"; return 1; }
   python3 -B scripts/benchmark.py --size-mb 8 --out "$out/bench.json" || { rm -rf "$out"; return 1; }
+  python3 -c 'import json, sys; d=json.load(open(sys.argv[1])); assert d.get("schema_version") == 2 and "power" in d' "$out/bench.json" \
+    || { rm -rf "$out"; return 1; }
   # on a real Mac the write must have used F_FULLFSYNC and the read must have bypassed the cache
-  python3 -B scripts/benchmark.py --compare "$out/bench.json" "$out/bench.json" > "$out/compare.txt" || { rm -rf "$out"; return 1; }
+  "$BASH" bin/mac-tune compare "$out/bench.json" "$out/bench.json" > "$out/compare.txt" || { rm -rf "$out"; return 1; }
   cat "$out/compare.txt"
   grep -q "SSD Seq Write (F_FULLFSYNC)" "$out/compare.txt" && grep -q "SSD Seq Read (uncached)" "$out/compare.txt" \
     || { rm -rf "$out"; return 1; }
@@ -47,11 +58,16 @@ live() {
 }
 
 step "syntax" syntax
-step "benchmark.py" python3 -B -m unittest discover -s tests -p "test_*.py"
+step "python unit tests (benchmark.py + power.py)" python3 -B -m unittest discover -s tests -p "test_*.py"
+step "audit.sh" "$BASH" tests/test_audit.sh
+step "bin/mac-tune CLI" "$BASH" tests/test_cli.sh
+step "battery --apply-safe / --undo" "$BASH" tests/test_battery_apply.sh
 step "archive-offload.sh" "$BASH" tests/test_archive.sh
 step "guard.sh" "$BASH" tests/test_guard.sh
+step "generated SVG assets" "$BASH" tests/test_assets.sh
+step "docs & honesty checks" "$BASH" tests/test_docs.sh
 if command -v shellcheck >/dev/null 2>&1; then
-  step "shellcheck" shellcheck -x -S warning scripts/*.sh tests/*.sh
+  step "shellcheck" shellcheck -x -S warning bin/mac-tune scripts/*.sh tests/*.sh tests/stubs/*
 else
   echo
   echo "== shellcheck not installed, skipped (brew install shellcheck)"

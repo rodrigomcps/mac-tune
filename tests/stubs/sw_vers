@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Test stub for sw_vers (tests/stubs is put first on PATH). Prints canned macOS output and logs its argv.
+if [ -n "${STUB_LOG:-}" ]; then printf '%s\n' "sw_vers $*" >> "$STUB_LOG"; fi
+case "${1:-}" in
+  -productVersion) echo "27.0.1" ;;
+  -buildVersion) echo "26A434" ;;
+  -productName) echo "macOS" ;;
+  *) printf "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434\n" ;;
+esac

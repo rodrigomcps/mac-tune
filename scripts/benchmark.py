@@ -25,6 +25,16 @@ F_FULLFSYNC = getattr(fcntl, "F_FULLFSYNC", 51)
 # What fcntl answers when the volume or the OS has no such command. Anything else is a real I/O error.
 UNSUPPORTED = {errno.ENOTSUP, errno.EOPNOTSUPP, errno.EINVAL, errno.ENOTTY}
 MIB = 1024 * 1024
+SCHEMA_VERSION = 2
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def tool_version():
+    try:
+        with open(os.path.join(HERE, "..", "VERSION"), encoding="utf-8") as f:
+            return f.read().strip() or "2.0.0"
+    except OSError:
+        return "2.0.0"
 
 
 def run(args, timeout=25):
@@ -109,9 +119,16 @@ def system_info():
     }
 
 
+def parse_purgeable(text):
+    """Purgeable bytes from `diskutil info`, when this macOS prints them (None otherwise)."""
+    b = rx(r"Purgeable Space:.*?\((\d+) Bytes\)", text, int)
+    return round(b / 1e9, 2) if b is not None else None
+
+
 def disk_metrics():
     target = "/System/Volumes/Data" if os.path.exists("/System/Volumes/Data") else "/"
-    tot, free = parse_diskutil(run(["diskutil", "info", target]))
+    info = run(["diskutil", "info", target])
+    tot, free = parse_diskutil(info)
     used = (tot - free) if (tot and free is not None) else None
     images = run(["hdiutil", "info"])
     dmgs = len(re.findall(r"^image-path\s*:", images, re.M)) if images else None
@@ -120,6 +137,7 @@ def disk_metrics():
         "container_used_gb": round(used / 1e9, 2) if used is not None else None,
         "container_free_gb": round(free / 1e9, 2) if free is not None else None,
         "container_used_pct": round(100.0 * used / tot, 2) if (tot and used is not None) else None,
+        "purgeable_gb": parse_purgeable(info),
         "df": parse_df(run(["df", "-k", target])),
         "mounted_dmgs": dmgs,
     }
@@ -139,18 +157,19 @@ def memory_metrics():
     }
 
 
-def bg_metrics():
+def bg_metrics(login_items=False):
     procs = run(["ps", "-A", "-o", "pid="]).splitlines()
     jobs = run(["launchctl", "list"]).splitlines()
-    # System Events answers only after the user allows the Automation prompt; without it this stays None.
-    logins = run(["osascript", "-e", 'tell application "System Events" to count login items'])
-    return {
+    # Opt-in: System Events triggers an Automation (TCC) prompt and can block for 25 s on a first run.
+    logins = run(["osascript", "-e", 'tell application "System Events" to count login items']) if login_items else ""
+    extra = {} if login_items else {"login_items_note": "pass --login-items"}
+    return dict({
         "load_avg": [round(x, 2) for x in os.getloadavg()],
         "process_count": len(procs) if procs else None,
         "third_party_launchd_jobs": len([ln for ln in jobs[1:] if "com.apple." not in ln and ln.strip()]) if jobs else None,
         "login_items_count": int(logins) if logins.isdigit() else None,
         "cpu_idle_pct": parse_cpu_idle(run(["top", "-l", "3", "-n", "0", "-s", "1"])),
-    }
+    }, **extra)
 
 
 def _fcntl_supported(fd, cmd, *arg):
@@ -277,13 +296,19 @@ def bench_sqlite(n_tx=150):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def bench_cpu():
-    data = (b"mac-tune-benchmark-payload-0123456789abcdef" * 400000)[:16 * MIB]
-    t0 = time.perf_counter()
-    hashlib.sha256(data).digest()
-    zlib.compress(data, level=3)
-    dt = time.perf_counter() - t0
-    return {"single_core_ms": round(dt * 1000, 1), "single_core_mb_s": round(16.0 / dt, 1)}
+def bench_cpu(rounds=5, size_mb=16):
+    """SHA-256 + zlib over size_mb MiB, `rounds` times; the median and the range are reported."""
+    data = (b"mac-tune-benchmark-payload-0123456789abcdef" * (size_mb * 25000))[:size_mb * MIB]
+    times = []
+    for _ in range(rounds):
+        t0 = time.perf_counter()
+        hashlib.sha256(data).digest()
+        zlib.compress(data, level=3)
+        times.append(time.perf_counter() - t0)
+    dt = statistics.median(times)
+    return {"single_core_ms": round(dt * 1000, 1), "single_core_mb_s": round(size_mb / dt, 1),
+            "single_core_range_mb_s": [round(size_mb / max(times), 1), round(size_mb / min(times), 1)],
+            "cpu_rounds": rounds}
 
 
 def attempt(bench, *args):
@@ -301,22 +326,31 @@ def _dig(d, path):
     return d
 
 
+# (label, path, unit, better): better is "higher", "lower" or None (no verdict)
 COMPARE_ROWS = [
-    ("APFS Free Space", "disk.container_free_gb", "GB"),
-    ("APFS Used", "disk.container_used_pct", "%"),
-    ("Inodes Used", "disk.df.iused", ""),
-    ("Mounted DMGs", "disk.mounted_dmgs", ""),
-    ("Swap Used", "memory.swap_used_mb", "MB"),
-    ("Memory Free", "memory.memory_free_pct", "%"),
-    ("Compressed RAM", "memory.compressed_mb", "MB"),
-    ("Wired RAM", "memory.wired_mb", "MB"),
-    ("3rd-Party Launchd Jobs", "cpu_bg.third_party_launchd_jobs", ""),
-    ("SSD Seq Write (F_FULLFSYNC)", "bench_disk.seq_write_mb_s", "MB/s"),
-    ("SSD Seq Read (uncached)", "bench_disk.seq_read_uncached_mb_s", "MB/s"),
-    ("Metadata 1k Files", "bench_disk.small_files_1000_ms", "ms"),
-    ("SQLite WAL Sync", "bench_sqlite.tx_per_sec", "tx/s"),
-    ("CPU Single-Core", "bench_cpu.single_core_mb_s", "MB/s"),
+    ("APFS Free Space", "disk.container_free_gb", "GB", "higher"),
+    ("APFS Used", "disk.container_used_pct", "%", "lower"),
+    ("Inodes Used", "disk.df.iused", "", None),
+    ("Mounted DMGs", "disk.mounted_dmgs", "", "lower"),
+    ("Swap Used", "memory.swap_used_mb", "MB", "lower"),
+    ("Memory Free", "memory.memory_free_pct", "%", "higher"),
+    ("Compressed RAM", "memory.compressed_mb", "MB", "lower"),
+    ("Wired RAM", "memory.wired_mb", "MB", None),
+    ("3rd-Party Launchd Jobs", "cpu_bg.third_party_launchd_jobs", "", "lower"),
+    ("SSD Seq Write (F_FULLFSYNC)", "bench_disk.seq_write_mb_s", "MB/s", "higher"),
+    ("SSD Seq Read (uncached)", "bench_disk.seq_read_uncached_mb_s", "MB/s", "higher"),
+    ("Metadata 1k Files", "bench_disk.small_files_1000_ms", "ms", "lower"),
+    ("SQLite WAL Sync", "bench_sqlite.tx_per_sec", "tx/s", "higher"),
+    ("CPU Single-Core", "bench_cpu.single_core_mb_s", "MB/s", "higher"),
+    ("DarkWake/UserWake", "power.darkwake_ratio", "×", "lower"),
+    ("Sleep Drain", "power.sleep_drain_pct_per_hr_24h", "%/h", "lower"),
+    ("Live Draw (indicative)", "power.live_draw_w", "W", "lower"),
 ]
+# rows whose noise range is stored next to them: overlapping ranges mean "~ noise"
+RANGE_KEYS = {"bench_disk.seq_write_mb_s": "bench_disk.seq_write_range_mb_s",
+              "bench_cpu.single_core_mb_s": "bench_cpu.single_core_range_mb_s",
+              "power.live_draw_w": "power.live_draw_range_w"}
+MIN_SLEEP_HOURS = 6.0  # battery sleep needed on both sides before a sleep-drain verdict
 
 
 def _is_number(v):
@@ -340,22 +374,56 @@ def load_report(path):
     return data
 
 
+def _range(report, path):
+    r = _dig(report, RANGE_KEYS[path]) if path in RANGE_KEYS else None
+    if isinstance(r, (list, tuple)) and len(r) == 2 and all(_is_number(x) for x in r):
+        return min(r), max(r)
+    return None
+
+
+def _verdict(path, better, vb, va, before, after):
+    if path == "power.sleep_drain_pct_per_hr_24h":
+        hours = (_dig(before, "power.sleep_battery_hours"), _dig(after, "power.sleep_battery_hours"))
+        if not all(_is_number(h) and h >= MIN_SLEEP_HOURS for h in hours):
+            return "insufficient data"
+    if better is None:
+        return "—"
+    rb, ra = _range(before, path), _range(after, path)
+    if rb and ra and rb[0] <= ra[1] and ra[0] <= rb[1]:
+        return "~ noise"
+    if va == vb:
+        return "—"
+    return "better" if (va > vb) == (better == "higher") else "worse"
+
+
+def _delta(diff, vb, va, unit):
+    sign = "+" if diff > 0 else ""
+    if unit == "%":
+        return f"{sign}{_fmt(diff)} pp"  # a change of a percentage is in points, never a percent of a percent
+    sfx = f" {unit}" if unit else ""
+    text = f"{sign}{_fmt(diff)}{sfx}"
+    # a relative change on a base under 1% of the new value (or zero) is a vanity number: left out
+    if vb != 0 and abs(vb) >= 0.01 * abs(va):
+        text += f" ({diff / vb * 100:+.1f}%)"
+    return text
+
+
 def compare_table(before, after):
-    """Markdown table of the metrics both reports have as numbers."""
-    lines = ["| Metric | Before | After | Delta |", "| :--- | ---: | ---: | ---: |"]
+    """Markdown table of the metrics both reports have as numbers, with a direction-aware verdict.
+    Reads v1 reports (no schema_version) and v2 reports alike."""
+    lines = ["| Metric | Before | After | Delta | Verdict |", "| :--- | ---: | ---: | ---: | :--- |"]
     sizes = _dig(before, "bench_disk.seq_size_mb"), _dig(after, "bench_disk.seq_size_mb")
     same_size = None in sizes or sizes[0] == sizes[1]  # reports from before the size was stored are compared as before
-    for label, path, unit in COMPARE_ROWS:
+    for label, path, unit, better in COMPARE_ROWS:
         if path.startswith("bench_disk.seq_") and not same_size:
             continue  # runs with different --size-mb are not comparable
         vb, va = _dig(before, path), _dig(after, path)
         if not _is_number(vb) or not _is_number(va):
             continue
         diff = va - vb
-        pct = f" ({diff / vb * 100:+.1f}%)" if vb else ""
-        sfx = f" {unit}" if unit else ""
-        sign = "+" if diff > 0 else ""
-        lines.append(f"| {label} | {_fmt(vb)}{sfx} | {_fmt(va)}{sfx} | {sign}{_fmt(diff)}{sfx}{pct} |")
+        sfx = "" if not unit else ("%" if unit == "%" else f" {unit}")
+        lines.append(f"| {label} | {_fmt(vb)}{sfx} | {_fmt(va)}{sfx} | {_delta(diff, vb, va, unit)} | "
+                     f"{_verdict(path, better, vb, va, before, after)} |")
     return "\n".join(lines)
 
 
@@ -396,13 +464,28 @@ def write_report(path, text):
         raise
 
 
-def collect(size_mb):
+def power_metrics():
+    """Battery & sleep summary from power.py (same folder). None when it is missing or fails; every field
+    is None on a Mac without a battery."""
+    try:
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import power
+        return power.summary(power.collect(power.Source(), hours=24, samples=1, measure_sizes=False))
+    except Exception:  # the benchmark must never fail because of the battery probe
+        return None
+
+
+def collect(size_mb, login_items=False):
     return {
+        "schema_version": SCHEMA_VERSION,
+        "tool_version": tool_version(),
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "system": system_info(),
         "disk": disk_metrics(),
         "memory": memory_metrics(),
-        "cpu_bg": bg_metrics(),
+        "cpu_bg": bg_metrics(login_items),
+        "power": power_metrics(),
         "bench_disk": attempt(bench_io, size_mb),
         "bench_sqlite": attempt(bench_sqlite),
         "bench_cpu": attempt(bench_cpu),
@@ -415,6 +498,8 @@ def main():
     ap.add_argument("--compare", nargs=2, metavar=("BEFORE", "AFTER"), help="Compare two JSON benchmark files")
     ap.add_argument("--size-mb", type=int, default=64,
                     help="Sequential I/O test size in MB (default: 64); written and read 3 times, median reported")
+    ap.add_argument("--login-items", action="store_true",
+                    help="also count login items via System Events (may show an Automation prompt)")
     args = ap.parse_args()
     if args.compare:
         print(compare_table(load_report(args.compare[0]), load_report(args.compare[1])))
@@ -423,7 +508,7 @@ def main():
         ap.error("--size-mb must be 1 or more")
     if platform.system() != "Darwin":
         sys.exit("benchmark.py must be run on macOS (Darwin).")
-    res = collect(args.size_mb)
+    res = collect(args.size_mb, login_items=args.login_items)
     text = json.dumps(res, indent=2)
     if args.out:
         try:

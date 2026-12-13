@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 788" width="1280" height="788" role="img" aria-labelledby="t">
+  <title id="t">mac-tune battery · M4 Air fixture</title>
+  <defs><style>.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}.s{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif}</style></defs>
+  <rect x="0.5" y="0.5" width="1279" height="787" rx="12" fill="#161b22" stroke="#30363d"/>
+  <rect x="0.5" y="0.5" width="1279" height="52" rx="12" fill="#0d1117" stroke="#30363d"/>
+  <rect x="1" y="40" width="1278" height="12" fill="#0d1117"/>
+  <line x1="1" y1="52" x2="1279" y2="52" stroke="#30363d"/>
+  <circle cx="28" cy="26" r="6.5" fill="#ff5f56"/>
+  <circle cx="50" cy="26" r="6.5" fill="#ffbd2e"/>
+  <circle cx="72" cy="26" r="6.5" fill="#27c93f"/>
+  <text x="640" y="31" text-anchor="middle" class="m" font-size="14" fill="#8b949e">mac-tune battery · M4 Air fixture</text>
+  <text x="40" y="88" class="m" font-size="18" font-weight="600" fill="#e6edf3" xml:space="preserve"><tspan fill="#3fb950" font-weight="700">$ </tspan>mac-tune battery --hours 48</text>
+  <text x="40" y="134" class="m" font-size="18" fill="#58a6ff" xml:space="preserve">mac-tune battery · read-only · nothing is changed · last 48 h · arm64</text>
+  <text x="40" y="162" class="m" font-size="18" fill="#e6edf3" xml:space="preserve">Now      on battery 65% · drawing 13.6 W · health 86% · 177 cycles</text>
+  <rect x="26" y="170" width="1228" height="28" rx="6" fill="rgba(248,81,73,0.13)"/>
+  <text x="40" y="190" class="m" font-size="18" font-weight="600" fill="#f85149" xml:space="preserve">Sleep    102 DarkWakes vs 17 user wakes (6.0×)  ✗ critical</text>
+  <text x="40" y="218" class="m" font-size="18" fill="#e6edf3" xml:space="preserve">         sleep drain: insufficient data</text>
+  <text x="40" y="246" class="m" font-size="18" fill="#e6edf3" xml:space="preserve">Why      1. SMC.OutboxNotEmpty wifibt      11×  every ~6 min   ← tcpkeepalive=1, powernap=1</text>
+  <text x="40" y="274" class="m" font-size="18" fill="#e6edf3" xml:space="preserve">         2. rtc/SleepService                4×   ← scheduled maintenance (powernap=1)</text>
+  <text x="40" y="302" class="m" font-size="18" fill="#e6edf3" xml:space="preserve">         3. rtc/Maintenance                 2×   ← scheduled maintenance (powernap=1)</text>
+  <text x="40" y="330" class="m" font-size="18" fill="#e6edf3" xml:space="preserve">         4. nsurlsessiond in pmset log 103×</text>
+  <text x="40" y="358" class="m" font-size="18" fill="#e6edf3" xml:space="preserve">         5. cloudd in pmset log 10×</text>
+  <text x="40" y="386" class="m" font-size="18" fill="#e6edf3" xml:space="preserve">         6. corespeechd in pmset log 6×</text>
+  <text x="40" y="414" class="m" font-size="18" fill="#f85149" xml:space="preserve">Settings powernap=1 ✗ · displaysleep=60 ✗ · tcpkeepalive=1 ✗ · lowpowermode=0 ℹ</text>
+  <rect x="26" y="422" width="1228" height="28" rx="6" fill="rgba(248,81,73,0.13)"/>
+  <text x="40" y="442" class="m" font-size="18" font-weight="600" fill="#f85149" xml:space="preserve">Sync     OVERLAP: syncthing 113% CPU (56 h) + fileproviderd 80% CPU (31 h) on the same folder</text>
+  <text x="40" y="470" class="m" font-size="18" fill="#e6edf3" xml:space="preserve">         notes → Syncthing + iCloud Drive (/Users/demo/Library/Mobile Documents/com~apple~CloudDocs/notes)</text>
+  <text x="40" y="498" class="m" font-size="18" fill="#8b949e" xml:space="preserve">         hint: Exclude each overlapping folder from one engine (never sync one folder twice).</text>
+  <text x="40" y="526" class="m" font-size="18" fill="#8b949e" xml:space="preserve">         hint: Add a .stignore with `*.icloud` and `.DS_Store` to the Syncthing folder.</text>
+  <text x="40" y="554" class="m" font-size="18" fill="#8b949e" xml:space="preserve">         hint: Pause Syncthing on battery (Syncthing run conditions) instead of letting both engines fight.</text>
+  <text x="40" y="582" class="m" font-size="18" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="40" y="610" class="m" font-size="18" font-weight="600" fill="#3fb950" xml:space="preserve">FIX (battery profile only; review first, every line has its undo):</text>
+  <text x="40" y="638" class="m" font-size="18" fill="#3fb950" xml:space="preserve">  sudo pmset -b powernap 0            # undo: sudo pmset -b powernap 1   (Tier 1: safe)</text>
+  <text x="40" y="666" class="m" font-size="18" fill="#3fb950" xml:space="preserve">  sudo pmset -b displaysleep 5        # undo: sudo pmset -b displaysleep 60   (Tier 1: safe)</text>
+  <text x="40" y="694" class="m" font-size="18" fill="#3fb950" xml:space="preserve">  sudo pmset -b tcpkeepalive 0        # undo: sudo pmset -b tcpkeepalive 1   (Tier 2: trade-off, Find My / pu…</text>
+  <text x="40" y="722" class="m" font-size="18" fill="#8b949e" xml:space="preserve">  # or: sudo mac-tune battery --apply-safe   (Tier 1 only, backup + verify)   # undo: sudo mac-tune battery -…</text>
+</svg>

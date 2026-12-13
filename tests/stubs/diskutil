@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Test stub for diskutil (tests/stubs is put first on PATH). Prints canned macOS output and logs its argv.
+if [ -n "${STUB_LOG:-}" ]; then printf '%s\n' "diskutil $*" >> "$STUB_LOG"; fi
+case "${1:-}" in
+  info)
+    echo "   Volume Name:               Data"
+    echo "   FileVault:                 Yes"
+    echo "   Container Total Space:     494.4 GB (494384795648 Bytes)"
+    echo "   Container Free Space:      201.3 GB (201326592000 Bytes)"
+    ;;
+  *) echo "diskutil stub: $*" ;;
+esac

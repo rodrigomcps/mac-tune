@@ -1,0 +1,3 @@
+2026-12-13 03:00:00 +0000 Sleep               	Entering Sleep state due to 'Idle Sleep': Using AC (Charge:100%) 600 secs
+2026-12-13 03:10:00 +0000 DarkWake            	DarkWake from Deep Idle [CDN] : due to rtc/Maintenance Using AC (Charge:100%) 30 secs
+2026-12-13 08:00:00 +0000 Wake                	Wake from Deep Idle [CDNVA] : due to UserActivity Using AC (Charge:100%)

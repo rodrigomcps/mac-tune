@@ -1,0 +1,12 @@
+<configuration version="37">
+    <folder id="notes-abcde" label="notes" path="/Users/demo/Library/Mobile Documents/com~apple~CloudDocs/notes" type="sendreceive" rescanIntervalS="3600" fsWatcherEnabled="true">
+        <filesystemType>basic</filesystemType>
+        <device id="AAAAAAA-BBBBBBB-CCCCCCC-DDDDDDD-EEEEEEE-FFFFFFF-GGGGGGG-HHHHHHH"></device>
+        <paused>false</paused>
+    </folder>
+    <folder id="projects-fghij" label="projects" path="~/Sync/projects" type="sendreceive">
+        <paused>false</paused>
+    </folder>
+    <device id="AAAAAAA-BBBBBBB-CCCCCCC-DDDDDDD-EEEEEEE-FFFFFFF-GGGGGGG-HHHHHHH" name="demo-laptop"></device>
+    <gui enabled="true" tls="false"><address>127.0.0.1:8384</address></gui>
+</configuration>

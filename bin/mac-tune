@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+# mac-tune: one entry point for the read-only Mac forensics scripts. Bash 3.2 compatible.
+set -uo pipefail
+
+# Resolve our own folder through any chain of symlinks (Homebrew: bin/mac-tune -> ../libexec/bin/mac-tune).
+SRC="${BASH_SOURCE[0]}"
+while [ -L "$SRC" ]; do
+  LINK_DIR="$(cd -P "$(dirname "$SRC")" && pwd)" || exit 1
+  SRC="$(readlink "$SRC")"
+  case "$SRC" in /*) ;; *) SRC="$LINK_DIR/$SRC" ;; esac
+done
+BIN_DIR="$(cd -P "$(dirname "$SRC")" && pwd)" || exit 1
+APP_DIR="$(dirname "$BIN_DIR")"
+SCRIPTS="$APP_DIR/scripts"
+PY="${MACTUNE_PYTHON:-python3}"
+SH="${BASH:-bash}"
+ROOT="${MACTUNE_TEST_ROOT:-}"
+
+version() { head -n 1 "$APP_DIR/VERSION" 2>/dev/null || echo "unknown"; }
+
+usage() {
+  cat <<'EOF'
+Usage: mac-tune <command> [options]        read-only Mac forensics; nothing changes unless you ask
+  audit     [--json] [--fast] [--deep] [--strict] [--min-size MB]   what filled your disk
+  battery   [options]   sleep/battery drain forensics (alias: power)
+  benchmark [--out FILE] [--size-mb N]    measure SSD, CPU and memory
+  compare   BEFORE AFTER                  compare two benchmark reports
+  guard     [--dry-run|--install|--uninstall|--status|--print-plist]
+  archive   pack SRC DEST [LABEL] | search QUERY
+  doctor    [--json]    environment check (FDA, SIP, python3, zstd, guard)
+  report    [--fast]    doctor + battery + audit as Markdown for a GitHub issue
+  --version | help [command]
+Exit codes: 0 ok · 2 usage · 3 not macOS · 10 audit --strict found a Tier 1 leak.
+Docs and agent playbook: AGENTS.md · https://github.com/rodrigomcps/mac-tune
+EOF
+}
+
+die_usage() { echo "mac-tune: $*" >&2; echo "Run 'mac-tune help' for usage." >&2; exit 2; }
+
+need_py() {
+  command -v "$PY" >/dev/null 2>&1 || { echo "mac-tune: this command needs python3 (xcode-select --install)." >&2; exit 1; }
+}
+
+run_py() {
+  local script="$1"
+  shift
+  [ -f "$SCRIPTS/$script" ] || { echo "mac-tune: $script is not in this install ($SCRIPTS)." >&2; exit 1; }
+  need_py
+  exec "$PY" -B "$SCRIPTS/$script" "$@"
+}
+
+compare_usage() {
+  cat <<'EOF'
+Usage: mac-tune compare BEFORE.json AFTER.json
+  Prints a before/after table of two `mac-tune benchmark --out FILE` reports.
+  Same as: python3 scripts/benchmark.py --compare BEFORE AFTER
+EOF
+}
+
+has_fda() {
+  if [ -n "$ROOT" ]; then
+    [ "${MACTUNE_FAKE_FDA:-0}" = "1" ]
+  else
+    [ -r "${HOME}/Library/Application Support/com.apple.TCC/TCC.db" ]
+  fi
+}
+
+# doctor: KEY<TAB>VALUE lines, rendered as text or JSON.
+doctor_rows() {
+  local v pyv sip brewp guard_bin gstate batt
+  v="$(version)"
+  printf 'mac_tune_version\t%s\n' "$v"
+  printf 'install_dir\t%s\n' "$APP_DIR"
+  printf 'macos\t%s\n' "$(sw_vers -productVersion 2>/dev/null || echo unknown) ($(sw_vers -buildVersion 2>/dev/null || echo '?'))"
+  printf 'arch\t%s\n' "$(uname -m)"
+  if command -v "$PY" >/dev/null 2>&1; then
+    pyv="$("$PY" -c 'import platform; print(platform.python_version())' 2>/dev/null || echo unknown)"
+  else
+    pyv="missing"
+  fi
+  printf 'python3\t%s\n' "$pyv"
+  if has_fda; then printf 'full_disk_access\tyes\n'; else printf 'full_disk_access\tno\n'; fi
+  sip="$(csrutil status 2>/dev/null | sed -n 's/^System Integrity Protection status: *//p' | head -n 1)"
+  sip="${sip%.}"
+  printf 'sip\t%s\n' "${sip:-unknown}"
+  if command -v zstd >/dev/null 2>&1; then printf 'zstd\tyes\n'; else printf 'zstd\tno\n'; fi
+  if command -v brew >/dev/null 2>&1; then brewp="$(brew --prefix 2>/dev/null)"; else brewp="none"; fi
+  printf 'homebrew_prefix\t%s\n' "${brewp:-none}"
+  if command -v pmset >/dev/null 2>&1; then
+    batt_out="$(pmset -g batt 2>/dev/null || true)"
+    case "$batt_out" in *InternalBattery*) batt="yes" ;; *) batt="no" ;; esac
+  else
+    batt="unknown"
+  fi
+  printf 'battery\t%s\n' "$batt"
+  guard_bin="${ROOT}/Library/PrivilegedHelperTools/mac-tune-guard"
+  if [ ! -e "$guard_bin" ]; then
+    gstate="not installed"
+  elif cmp -s "$guard_bin" "$SCRIPTS/guard.sh"; then
+    gstate="installed, matches mac-tune $v"
+  else
+    gstate="installed, differs from mac-tune $v (reinstall: sudo mac-tune guard --install)"
+  fi
+  printf 'guard\t%s\n' "$gstate"
+}
+
+doctor() {
+  local as_json=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --json) as_json=1 ;;
+      -h | --help) echo "Usage: mac-tune doctor [--json]   environment check; changes nothing"; return 0 ;;
+      *) die_usage "doctor: unknown option: $1" ;;
+    esac
+    shift
+  done
+  if [ "$as_json" -eq 1 ]; then
+    need_py
+    doctor_rows | "$PY" -c '
+import json, sys
+d = {"schema_version": 2, "tool": "mac-tune doctor"}
+for line in sys.stdin.read().splitlines():
+    k, _, v = line.partition("\t")
+    if v in ("yes", "no"):
+        v = v == "yes"
+    elif v in ("unknown", "none", "missing"):
+        v = None
+    d[k] = v
+json.dump(d, sys.stdout, indent=2, ensure_ascii=False)
+sys.stdout.write("\n")'
+  else
+    doctor_rows | while IFS="$(printf '\t')" read -r k v; do printf '%-18s %s\n' "$k" "$v"; done
+  fi
+}
+
+report() {
+  local fast=0 home_esc
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --fast) fast=1 ;;
+      -h | --help)
+        echo "Usage: mac-tune report [--fast]   doctor + battery + audit --fast as one Markdown report"
+        echo "  --fast   also skip the battery section"
+        return 0 ;;
+      *) die_usage "report: unknown option: $1" ;;
+    esac
+    shift
+  done
+  # Paths under your home folder are shown as ~ so the report is safe to paste publicly.
+  home_esc="$(printf '%s' "$HOME" | sed 's/[][\.*^$|/]/\\&/g')"
+  redact() { sed "s/${home_esc}/~/g"; }
+  echo "## mac-tune report"
+  echo
+  echo "mac-tune $(version) · generated $(date -u '+%Y-%m-%d %H:%M UTC') · read-only"
+  echo
+  echo "### doctor"
+  echo '```text'
+  doctor 2>&1 | redact
+  echo '```'
+  echo
+  echo "### battery"
+  echo '```text'
+  if [ "$fast" -eq 1 ]; then
+    echo "skipped (--fast)"
+  elif [ -f "$SCRIPTS/power.py" ] && command -v "$PY" >/dev/null 2>&1; then
+    "$PY" -B "$SCRIPTS/power.py" 2>&1 | redact
+  else
+    echo "not available (needs python3 and scripts/power.py)"
+  fi
+  echo '```'
+  echo
+  echo "### audit --fast"
+  echo '```text'
+  "$SH" "$SCRIPTS/audit.sh" --fast 2>&1 | redact
+  echo '```'
+}
+
+CMD="${1:-help}"
+[ $# -gt 0 ] && shift
+case "$CMD" in
+  audit) exec "$SH" "$SCRIPTS/audit.sh" "$@" ;;
+  battery | power) run_py power.py "$@" ;;
+  benchmark) run_py benchmark.py "$@" ;;
+  compare)
+    for a in "$@"; do case "$a" in -h | --help) compare_usage; exit 0 ;; esac; done
+    [ $# -eq 2 ] || { compare_usage >&2; exit 2; }
+    run_py benchmark.py --compare "$@" ;;
+  guard) exec "$SH" "$SCRIPTS/guard.sh" "$@" ;;
+  archive) exec "$SH" "$SCRIPTS/archive-offload.sh" "$@" ;;
+  doctor) doctor "$@" ;;
+  report) report "$@" ;;
+  -v | --version | version) echo "mac-tune $(version)" ;;
+  help | -h | --help)
+    if [ $# -gt 0 ]; then
+      case "$1" in
+        help | -h | --help) usage ;;
+        compare) compare_usage ;;
+        audit | battery | power | benchmark | guard | archive | doctor | report) exec "$0" "$1" --help ;;
+        *) die_usage "unknown command: $1" ;;
+      esac
+    else
+      usage
+    fi ;;
+  *) die_usage "unknown command: $CMD" ;;
+esac

@@ -1,0 +1,38 @@
+name: Battery & Sleep Drain Report
+description: Share a real mac-tune battery diagnostic (or before/after sleep drain result) from your Mac
+title: "[Battery] <Mac model> · <macOS version> · <DarkWake ratio or %/h drain>"
+labels: ["battery-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for sharing a real `mac-tune battery` report! Please scrub any personal folder names, hostnames, or Wi-Fi SSIDs before posting.
+  - type: input
+    id: hardware
+    attributes:
+      label: Mac model & chip
+      placeholder: e.g. MacBook Air M4 (16 GB) or MacBook Pro 16" Intel i9
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version & build
+      placeholder: e.g. macOS 15.4 (24E248) or macOS 26.x
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of `mac-tune battery` (before and/or after)
+      description: Paste the text report or `--json` output (scrubbed of personal paths).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What fixed it (optional)
+      description: Did disabling Power Nap, Proximity Wake, tcpkeepalive, or resolving a sync overlap cut your overnight drain?
+    validations:
+      required: false

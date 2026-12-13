@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Test stub for hdiutil (tests/stubs is put first on PATH). Prints canned macOS output and logs its argv.
+if [ -n "${STUB_LOG:-}" ]; then printf '%s\n' "hdiutil $*" >> "$STUB_LOG"; fi
+case "${1:-}" in
+  info) echo "framework       : 671"; echo "================================================"; echo "image-path      : /Users/me/Downloads/App.dmg" ;;
+  *) echo "hdiutil stub: $*" ;;
+esac
