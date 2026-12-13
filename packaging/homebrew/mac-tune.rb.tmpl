@@ -1,0 +1,24 @@
+# Template for rodrigomcps/homebrew-tap Formula/mac-tune.rb.
+# The release job replaces __VERSION__ and __SHA256__ (sha256 of the v__VERSION__ source tarball).
+class MacTune < Formula
+  desc "Read-only Mac forensics: what filled System Data and what drains your battery"
+  homepage "https://github.com/rodrigomcps/mac-tune"
+  url "https://github.com/rodrigomcps/mac-tune/archive/refs/tags/v__VERSION__.tar.gz"
+  sha256 "__SHA256__"
+  license "MIT"
+
+  depends_on :macos
+
+  uses_from_macos "python", since: :catalina
+
+  def install
+    libexec.install "bin", "scripts", "VERSION", "AGENTS.md", "SKILL.md"
+    bin.install_symlink libexec/"bin/mac-tune"
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/mac-tune --version")
+    system bin/"mac-tune", "doctor", "--json"
+    system bin/"mac-tune", "compare", "--help"
+  end
+end

@@ -1,0 +1,22 @@
+{
+  "name": "mac-tune",
+  "owner": {
+    "name": "Rodrigo Campos",
+    "url": "https://github.com/rodrigomcps"
+  },
+  "metadata": {
+    "description": "Read-only macOS forensics for battery sleep drain, DarkWake storms, System Data leaks, and verified before/after benchmarks.",
+    "version": "2.0.0"
+  },
+  "plugins": [
+    {
+      "name": "mac-tune",
+      "description": "Safely diagnose macOS battery sleep drain (DarkWakes, Power Nap, tcpkeepalive, cloud-sync overlap), System Data leaks, swap thrashing, and run verified before/after benchmarks with reversible fixes.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/mac-tune"
+      ]
+    }
+  ]
+}

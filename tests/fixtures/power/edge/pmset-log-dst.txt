@@ -1,0 +1,4 @@
+2026-10-24 23:30:00 +0100 Sleep               	Entering Sleep state due to 'Idle Sleep': Using Batt (Charge:60%) 600 secs
+2026-10-25 01:30:00 +0100 DarkWake            	DarkWake from Deep Idle [CDNP] : due to rtc/Maintenance Using BATT (Charge:58%) 20 secs
+2026-10-25 01:30:00 +0000 DarkWake            	DarkWake from Deep Idle [CDNP] : due to rtc/Maintenance Using BATT (Charge:58%) 20 secs
+2026-10-25 04:30:00 +0000 Wake                	Wake from Deep Idle [CDNVA] : due to UserActivity Using BATT (Charge:57%)

@@ -1,0 +1,4 @@
+AC Power:
+ powernap             1
+ displaysleep         60
+ tcpkeepalive         1

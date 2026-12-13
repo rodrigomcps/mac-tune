@@ -1,0 +1,4 @@
+Assertion status system-wide:
+   PreventUserIdleSystemSleep     0
+Listed by owning process:
+No kernel assertions.

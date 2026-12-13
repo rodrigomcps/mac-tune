@@ -1,0 +1,7 @@
+2026-12-13 00:00:00 +0000 Sleep               	Entering Sleep state due to 'Idle Sleep': Using Batt (Charge:60%) 600 secs
+2026-12-13 02:00:00 +0000 Charge              	Using AC (Charge:55%)
+2026-12-13 06:00:00 +0000 Wake                	Wake from Deep Idle [CDNVA] : due to UserActivity Using AC (Charge:90%)
+2026-12-13 07:00:00 +0000 Sleep               	Entering Sleep state due to 'Idle Sleep': Using Batt (Charge:90%) 60 secs
+2026-12-13 07:02:00 +0000 Wake                	Wake from Deep Idle [CDNVA] : due to UserActivity Using BATT (Charge:89%)
+2026-12-13 08:00:00 +0000 Sleep               	Entering Sleep state due to 'Idle Sleep': Using Batt (Charge:89%) 600 secs
+2026-12-13 10:00:00 +0000 Wake                	Wake from Deep Idle [CDNVA] : due to UserActivity Using BATT (Charge:87%)

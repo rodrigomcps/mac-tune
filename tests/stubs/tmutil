@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Test stub for tmutil (tests/stubs is put first on PATH). Prints canned macOS output and logs its argv.
+if [ -n "${STUB_LOG:-}" ]; then printf '%s\n' "tmutil $*" >> "$STUB_LOG"; fi
+case "${1:-}" in
+  listlocalsnapshots)
+    echo "Snapshots for disk /:"
+    for i in $(seq 1 "${STUB_TM_SNAPSHOTS:-2}"); do echo "com.apple.TimeMachine.2026-12-1${i}-101500.local"; done
+    ;;
+  *) echo "tmutil stub: $*" ;;
+esac

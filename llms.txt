@@ -1,0 +1,29 @@
+# mac-tune
+
+> Read-only macOS forensics CLI and AI-agent playbook: diagnose why your Mac's battery drains in sleep (DarkWake storms, Power Nap, tcpkeepalive, cloud-sync overlap) and what filled "System Data", with exact reversible fixes and before/after benchmarks. Zero dependencies (Bash 3.2 + Python 3.8+ stdlib). MIT license.
+
+## Install
+
+- Homebrew: `brew install rodrigomcps/tap/mac-tune`
+- Agent Skill (skills.sh): `npx skills add rodrigomcps/mac-tune`
+- Claude Code Marketplace: `/plugin marketplace add rodrigomcps/mac-tune`
+- Without installing: `git clone https://github.com/rodrigomcps/mac-tune.git && cd mac-tune`
+
+## Core Commands
+
+- `mac-tune battery [--json] [--hours 24] [--sample 3]`: Read-only battery wattage, health, DarkWake/UserWake ratio, top wake causes, sleep/awake %/h drain, sleep-blocking assertions, risky battery `pmset` settings, cloud-sync overlap detection, and reversible `pmset -b` fix commands.
+- `mac-tune battery --apply-safe [--yes]`: Opt-in, root-required application of Tier 1 battery-only `pmset -b` settings (`powernap`, `proximitywake`, `displaysleep`) with automatic backup, post-write verification, and `--undo FILE|latest`. Never auto-disables `tcpkeepalive` or touches `hibernatemode`.
+- `mac-tune audit [--json] [--fast] [--deep] [--strict]`: Read-only System Data & leak audit with explicit Full Disk Access probe (never hides EPERM as "none detected"), sorted findings by Tier and size, and elapsed timing.
+- `mac-tune benchmark [--out FILE] [--size-mb 64] [--login-items]`: Zero-dependency APFS, memory, uncached SSD I/O (`F_FULLFSYNC` + `F_NOCACHE`), SQLite WAL, CPU, and power benchmark.
+- `mac-tune compare BEFORE AFTER`: Direction-aware Markdown diff table with percentage-point (`pp`) deltas, range-overlap noise detection, and verdicts.
+- `mac-tune guard [--dry-run|--install|--uninstall|--status|--print-plist]`: Optional root `LaunchDaemon` guarding recurring OS/Homebrew disk leaks without running root inside user-writable folders.
+- `mac-tune archive pack SRC DEST [LABEL] | search QUERY`: Byte-for-byte verified `zstd`/`gzip` cold-data offload with Spotlight-searchable plain-text index.
+- `mac-tune doctor [--json]`: Environment check (macOS version, Python version, Full Disk Access, SIP, zstd, guard status, battery presence).
+- `mac-tune report`: Combined Markdown diagnostic report (`doctor` + `battery` + `audit`) ready to paste into an issue.
+
+## Key Files
+
+- [README.md](https://github.com/rodrigomcps/mac-tune/blob/main/README.md): Overview, install, real M4 Air forensics, safety model, and alternatives.
+- [AGENTS.md](https://github.com/rodrigomcps/mac-tune/blob/main/AGENTS.md): Full AI-agent execution playbook, 7 safety invariants, hardware/OS matrix, and 4-phase protocol.
+- [SKILL.md](https://github.com/rodrigomcps/mac-tune/blob/main/SKILL.md): Agent Skills standard definition (`name: mac-tune`).
+- [SECURITY.md](https://github.com/rodrigomcps/mac-tune/blob/main/SECURITY.md): Security model, privilege boundaries, and disclosure policy.

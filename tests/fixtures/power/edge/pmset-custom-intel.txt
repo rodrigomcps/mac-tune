@@ -1,0 +1,13 @@
+Battery Power:
+ standby              0
+ hibernatemode        3
+ powernap             0
+ proximitywake        1
+ displaysleep         2
+ womp                 1
+ sleep                0
+ tcpkeepalive         0
+ lowpowermode         1
+AC Power:
+ standby              0
+ powernap             1

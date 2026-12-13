@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Test stub for memory_pressure (tests/stubs is put first on PATH). Prints canned macOS output and logs its argv.
+if [ -n "${STUB_LOG:-}" ]; then printf '%s\n' "memory_pressure $*" >> "$STUB_LOG"; fi
+echo "The system has 17179869184 (1048576 pages with a page size of 16384)."
+echo "System-wide memory free percentage: 62%"

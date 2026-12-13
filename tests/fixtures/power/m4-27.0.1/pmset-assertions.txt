@@ -1,0 +1,21 @@
+2026-12-13 16:32:27 +0000 
+Assertion status system-wide:
+   BackgroundTask                 0
+   ApplePushServiceTask           0
+   UserIsActive                   1
+   PreventUserIdleDisplaySleep    0
+   SoftwareUpdateTask             0
+   PreventSystemSleep             0
+   PreventSystemSleepSecurityIndicator 0
+   ExternalMedia                  0
+   InternalPreventDisplaySleep    1
+   PreventUserIdleSystemSleep     1
+   NetworkClientActive            0
+Listed by owning process:
+   pid 370(powerd): [0x0005299500018940] 05:31:59 PreventUserIdleSystemSleep named: "Powerd - Prevent sleep while display is on"  
+   pid 370(powerd): [0x000575d7001097bd] 00:01:11 InternalPreventDisplaySleep named: "com.apple.powermanagement.delayDisplayOff"  
+	Timeout will fire in 229 secs Action=TimeoutActionTurnOff
+   pid 427(WindowServer): [0x0000004c0009805c] 00:00:41 UserIsActive named: "com.apple.iohideventsystem.queue.tickle serviceID:100000ab5 service:AppleMultitouchDevice product:Apple Internal Keyboard / Trackpad eventType:11"  
+	Timeout will fire in 3558 secs Action=TimeoutActionRelease
+   pid 697(sharingd): [0x0005773000019038] 00:00:52 PreventUserIdleSystemSleep named: "Handoff"  
+No kernel assertions.
