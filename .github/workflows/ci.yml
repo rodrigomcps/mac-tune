@@ -24,9 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Homebrew has no Intel bottles any more and compiling ShellCheck takes longer than the job timeout,
+      # so a Mac without it gets the official release binary.
       - name: Install ShellCheck
         if: runner.os == 'macOS'
-        run: command -v shellcheck || brew install shellcheck
+        run: |
+          command -v shellcheck && exit 0
+          v=v0.12.0
+          curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/$v/shellcheck-$v.darwin.$(uname -m | sed 's/arm64/aarch64/').tar.gz" | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-$v" >> "$GITHUB_PATH"
 
       # The runners have passwordless sudo, so the suite also runs the guard as root against its fake tree.
       - name: Tests
