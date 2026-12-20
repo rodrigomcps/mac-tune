@@ -13,6 +13,9 @@ claude_debug	2	100	user	no	no	~/.claude/debug	Claude Code debug logs. Review old
 claude_versions	2	500	user	no	no	~/.local/share/claude/versions	Claude Code binaries. Includes the running version, leave updates to Claude
 codex_logs	2	100	user	no	no	~/.codex/log	Codex logs. Review old logs only after quitting Codex
 codex_cache	2	100	user	no	no	~/.codex/cache	Codex cache. Review with Codex closed, preserve session data
+claude_projects	2	500	user	no	no	~/.claude/projects	Claude Code session history used by /resume. Review old projects only; deleting removes their history
+claude_file_history	2	200	user	no	no	~/.claude/file-history	Claude Code checkpoints used by /rewind. Review old sessions only after quitting Claude Code
+codex_sessions	2	500	user	no	no	~/.codex/sessions	Codex session history used by resume. Review old months only; deleting removes their history
 cursor_cache	2	100	user	no	no	~/Library/Application Support/Cursor/Cache	Cursor web cache. Review with Cursor closed, preserve workspace data
 ollama_models	2	2048	user	no	no	~/.ollama/models	Ollama models; ollama list, ollama rm MODEL
 lmstudio_models	2	2048	user	no	no	~/.lmstudio/models	LM Studio models; remove unused models in LM Studio

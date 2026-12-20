@@ -2,6 +2,11 @@
 
 All notable changes to `mac-tune` are documented here.
 
+## [Unreleased]
+
+- Report Claude Code session history (`~/.claude/projects`) and checkpoints (`~/.claude/file-history`), and Codex session history (`~/.codex/sessions`). These are review-only: deleting them removes `/resume` and `/rewind` history.
+- New "Add an AI tool" issue form and a 10-minute recipe in `CONTRIBUTING.md`. A test checks that every AI tool in the report has a review-only row in `scripts/paths.tsv`.
+
 ## [2.1.0] - 2026-12-20
 
 - Run `mac-tune check --open` for a local report, a storage card and a snapshot. Compare later with `--since`. Try the M4 Air example with `--demo`.

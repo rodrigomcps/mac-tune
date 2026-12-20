@@ -251,6 +251,8 @@ Run `bash tests/run.sh` on macOS or Linux (`--live` adds a read-only smoke run o
 ## Contributing
 
 If mac-tune helped, [star the project](https://github.com/rodrigomcps/mac-tune) or share a result. Remove personal data before posting diagnostics.
+
+**Use an AI tool mac-tune doesn't cover yet?** Adding it takes about 10 minutes on your Mac: pick an [`agent-support` issue](https://github.com/rodrigomcps/mac-tune/issues?q=is%3Aopen+label%3Aagent-support) and follow [the recipe](./CONTRIBUTING.md#add-an-ai-tool-in-about-10-minutes).
 1. A real **[Battery & Sleep Drain Report](https://github.com/rodrigomcps/mac-tune/issues/new?template=battery_report.yml)** (paste `mac-tune report` or `mac-tune battery`, especially before/after fixing a DarkWake storm).
 2. A **[macOS Leak Report](https://github.com/rodrigomcps/mac-tune/issues/new?template=leak_report.yml)** with exact path and proof that clearing it is safe.
 3. A **[Benchmark Submission](https://github.com/rodrigomcps/mac-tune/issues/new?template=benchmark_submission.yml)** from another Mac (especially Intel or M1–M3/M5).

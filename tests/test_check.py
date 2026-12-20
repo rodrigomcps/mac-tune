@@ -68,3 +68,18 @@ class TestCheck(unittest.TestCase):
             self.assertIn("example", json.loads((dest/"snapshot.json").read_text(encoding="utf-8")))
             self.assertIn("13.5 GB", (dest/"report.html").read_text(encoding="utf-8"))
             self.assertNotEqual(subprocess.run(cmd, stderr=subprocess.PIPE).returncode, 0)
+
+    def test_ai_tools_are_registered_review_only(self):
+        rows = {}
+        for line in (ROOT / "scripts/paths.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+            cols = line.split("\t")
+            self.assertEqual(len(cols), 8, line)
+            rows[cols[0]] = cols
+        for key, label in check.AGENTS.items():
+            with self.subTest(key=key):
+                self.assertIn(key, rows, "add a row to scripts/paths.tsv")
+                _, tier, threshold, scope, guard, _, path, hint = rows[key]
+                self.assertTrue(label and hint and path.startswith("~/"))
+                self.assertEqual((scope, guard), ("user", "no"), "AI tool folders are never cleaned automatically")
+                self.assertIn(tier, {"1", "2"})
+                self.assertGreater(int(threshold), 0)

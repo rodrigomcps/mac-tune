@@ -14,9 +14,12 @@ HERE = Path(__file__).resolve().parent
 AGENTS = {
     "claude_debug": "Claude Code debug logs",
     "claude_versions": "Claude Code versions (includes current)",
+    "claude_projects": "Claude Code session history",
+    "claude_file_history": "Claude Code checkpoints",
     "claude_vm_bundles": "Claude virtual machines",
     "codex_logs": "Codex logs",
     "codex_cache": "Codex cache",
+    "codex_sessions": "Codex session history",
     "cursor_cache": "Cursor browser cache",
     "ollama_models": "Ollama models",
     "lmstudio_models": "LM Studio models",

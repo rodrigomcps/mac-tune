@@ -1,0 +1,42 @@
+name: Add an AI tool
+description: Ask mac-tune to report the storage used by an AI coding tool, agent or local model app
+title: "[AI tool]: "
+labels: ["agent-support", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! The recipe in [CONTRIBUTING.md](https://github.com/rodrigomcps/mac-tune/blob/main/CONTRIBUTING.md#add-an-ai-tool-in-about-10-minutes) takes about 10 minutes if you want to open the pull request yourself.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and version
+      placeholder: "Gemini CLI 0.x, Windsurf 1.x, ..."
+    validations:
+      required: true
+  - type: textarea
+    id: folders
+    attributes:
+      label: Folders and sizes
+      description: Paste `du -sh "<folder>"` for each folder. Replace your username with `~`.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: What is stored there?
+      description: Cache the tool rebuilds, logs, session history, settings or downloaded models? What would a user lose by deleting it?
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Mac model and macOS version
+      placeholder: "MacBook Air M2, macOS 26.2"
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Pull request
+      options:
+        - label: I'd like to open the pull request myself
