@@ -1,6 +1,6 @@
 # mac-tune
 
-> Read-only macOS forensics CLI and AI-agent playbook: diagnose why your Mac's battery drains in sleep (DarkWake storms, Power Nap, tcpkeepalive, cloud-sync overlap) and what filled "System Data", with exact reversible fixes and before/after benchmarks. Zero dependencies (Bash 3.2 + Python 3.8+ stdlib). MIT license.
+> mac-tune checks Mac storage, AI tool caches and battery drain during sleep. It creates private reports and storage cards. The check never deletes files. MIT license, macOS 12+, Bash 3.2 and Python 3.8+.
 
 ## Install
 

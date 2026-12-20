@@ -20,7 +20,7 @@ Already installed? Run `mac-tune check --open`. For the example above without sc
 
 > Use https://github.com/rodrigomcps/mac-tune to check my Mac. Show me what's using disk space, including AI tools, and what might drain the battery overnight. Ask before changing anything. After any cleanup, show me the measured difference, the storage card and my private report.
 
-[Install the reusable skill](#with-an-ai-agent) · [All commands](#commands-and-reference) · [Safety](#safety) · [MIT license](LICENSE)
+[Install the reusable skill](#with-an-ai-agent) | [All commands](#commands-and-reference) | [Safety](#safety) | [MIT license](LICENSE)
 
 ## Read your results
 
@@ -129,21 +129,17 @@ Starting from **0.42 GB free** and **2,463.6 MB swap**, cleanup, archiving and a
 | :--- | :--- | :--- |
 | Never touched | Browser `Cookies`, `Local Storage`, `Login Data`, `Sessions`, `IndexedDB`; `~/Library/Keychains`, `~/.ssh`, `~/.gnupg`, cloud-sync tokens; SIP, `/System`, and `hibernatemode` on Apple Silicon | Nobody (`AGENTS.md` forbids it) |
 | Tier 2, ask first | `pmset -b tcpkeepalive 0`, sync-topology changes, `CloudKit/com.apple.bird`, Aerial wallpapers, Docker/OrbStack/Ollama, apps & SDKs, offline SQLite `VACUUM`, `archive pack`, login items, `~/Desktop`/`Documents`/`Downloads`/`Pictures`/`Movies` | You, item by item, with exact sizes or trade-offs |
-| Tier 1, safe / reversible | Known OS leaks, unrotated logs, root Trash, mounted DMGs, regenerable dev caches; `battery --apply-safe` (`powernap`, `proximitywake`, `displaysleep` on `-b` only, with backup + `--undo`) | Explicit command or agent following `AGENTS.md` |
+| Tier 1, targeted maintenance | Known OS leaks, unrotated logs, root Trash, mounted DMGs, regenerable dev caches; `battery --apply-safe` (`powernap`, `proximitywake`, `displaysleep` on `-b` only, with backup + `--undo`) | Confirm the action first. Deleted files may be unrecoverable. |
 
 ## With an AI agent
 
-`mac-tune` ships as an open [Agent Skill](https://agentskills.io) (`SKILL.md` + `skills/mac-tune/SKILL.md`), a Claude Code plugin marketplace manifest (`.claude-plugin/marketplace.json`), [`AGENTS.md`](./AGENTS.md) (7 safety invariants + 4-phase protocol), and [`llms.txt`](./llms.txt):
+If you already use Claude Code, Codex or Cursor, install the [skill](./SKILL.md) once to reuse the workflow. The skill provides instructions. You still need the CLI from [the first step](#try-it-on-your-mac) or a local clone.
 
-```bash
-# Install via skills.sh (Claude Code, Codex, Cursor, Windsurf, Antigravity, etc.)
+```sh
 npx skills add rodrigomcps/mac-tune
-
-# Or add directly inside Claude Code
-/plugin marketplace add rodrigomcps/mac-tune
 ```
 
-Or open the repo in your coding agent and ask: *"Follow AGENTS.md to run read-only mac-tune battery and audit diagnostics, explain the root causes with sizes/wattage, ask me before any Tier 2 action, and verify with mac-tune compare."*
+Ask for a check in your own words. The agent should explain what it found, ask before making changes and return the storage card and private report. See the [agent instructions](./AGENTS.md) for what it can touch.
 
 <details>
 <summary>Other Mac tools for specific jobs</summary>
@@ -244,8 +240,8 @@ mac-tune/
 ├── .claude-plugin/               # Claude Code marketplace manifest
 ├── tests/                        # bash tests/run.sh [--live] (400+ tests across macOS & Linux)
 ├── benchmarks/                   # Sanitized M4 Air case-study JSON
-├── AGENTS.md · SKILL.md · CLAUDE.md · llms.txt
-└── CONTRIBUTING.md · SECURITY.md · CHANGELOG.md
+├── AGENTS.md | SKILL.md | CLAUDE.md | llms.txt
+└── CONTRIBUTING.md | SECURITY.md | CHANGELOG.md
 ```
 
 Run `bash tests/run.sh` on macOS or Linux (`--live` adds a read-only smoke run on macOS).
