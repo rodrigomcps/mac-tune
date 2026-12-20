@@ -5,6 +5,7 @@ All notable changes to `mac-tune` are documented here.
 ## [Unreleased]
 
 - Report Claude Code session history (`~/.claude/projects`) and checkpoints (`~/.claude/file-history`), and Codex session history (`~/.codex/sessions`). These are review-only: deleting them removes `/resume` and `/rewind` history.
+- Install as a Codex plugin with `codex plugin marketplace add rodrigomcps/mac-tune`. A portable `plugin.json` (Agent Plugins 1.0.0) describes the plugin for Codex and other hosts; the Claude Code marketplace keeps working.
 - New "Add an AI tool" issue form and a 10-minute recipe in `CONTRIBUTING.md`. A test checks that every AI tool in the report has a review-only row in `scripts/paths.tsv`.
 
 ## [2.1.0] - 2026-12-20

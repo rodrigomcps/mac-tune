@@ -45,6 +45,21 @@ else
   fail "marketplace.json version mismatch"
 fi
 
+# 4b. Portable plugin.json (Codex and other Agent Plugins hosts) matches VERSION and points at real files
+if python3 -c '
+import json, os, sys
+d = json.load(open("plugin.json"))
+ui = d["extensions"]["com.openai"]["interface"]
+assert d["version"] == sys.argv[1] and d["name"] == "mac-tune" and d["license"] == "MIT"
+for key in ("composerIcon", "logo"):
+    assert ui[key].startswith("./") and os.path.isfile(ui[key]), key
+assert os.path.isfile("skills/mac-tune/SKILL.md")
+' "$VER"; then
+  ok "plugin.json version matches VERSION and its icon and skill exist"
+else
+  fail "plugin.json is out of date or points at missing files"
+fi
+
 # 5. Root SKILL.md and skills/mac-tune/SKILL.md stay in sync on frontmatter name/description
 if python3 -c '
 def fm(p):

@@ -139,6 +139,18 @@ If you already use Claude Code, Codex or Cursor, install the [skill](./SKILL.md)
 npx skills add rodrigomcps/mac-tune
 ```
 
+Or install it as a plugin:
+
+```sh
+# Codex
+codex plugin marketplace add rodrigomcps/mac-tune
+codex plugin add mac-tune@mac-tune
+
+# Claude Code
+claude plugin marketplace add rodrigomcps/mac-tune
+claude plugin install mac-tune@mac-tune
+```
+
 Ask for a check in your own words. The agent should explain what it found, ask before making changes and return the storage card and private report. See the [agent instructions](./AGENTS.md) for what it can touch.
 
 <details>
@@ -238,6 +250,7 @@ mac-tune/
 ├── packaging/homebrew/           # Homebrew formula template
 ├── skills/mac-tune/SKILL.md      # Agent Skill mirror (skills.sh + Claude Code marketplace)
 ├── .claude-plugin/               # Claude Code marketplace manifest
+├── plugin.json                   # Codex / Agent Plugins manifest
 ├── tests/                        # bash tests/run.sh [--live] (400+ tests across macOS & Linux)
 ├── benchmarks/                   # Sanitized M4 Air case-study JSON
 ├── AGENTS.md | SKILL.md | CLAUDE.md | llms.txt

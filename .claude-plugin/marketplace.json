@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "mac-tune",
-      "description": "Safely diagnose macOS battery sleep drain (DarkWakes, Power Nap, tcpkeepalive, cloud-sync overlap), System Data leaks, swap thrashing, and run verified before/after benchmarks with reversible fixes.",
+      "description": "Find what fills your MacBook and drains its battery in sleep. Review Claude Code, Codex and Cursor storage, then compare free space after a cleanup with a local report.",
       "source": "./",
       "strict": false,
       "skills": [
