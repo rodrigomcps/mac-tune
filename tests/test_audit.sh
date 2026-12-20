@@ -29,6 +29,9 @@ check "header is the documented one" grep -qx "$(printf 'id\ttier\tthreshold_mb\
 for g in uarpd_assets photos_spotlight homebrew_logs_arm homebrew_logs_intel updater_caches root_trash; do
   check "guard target $g is in the registry with guard=yes" awk -F '\t' -v id="$g" '$1 == id && $5 == "yes" { f = 1 } END { exit !f }' "$REG"
 done
+for id in claude_debug claude_versions codex_logs codex_cache cursor_cache; do
+  check "$id is review-only" awk -F '\t' -v id="$id" '$1 == id && $2 == 2 && $5 == "no" { f = 1 } END { exit !f }' "$REG"
+done
 for id in cloudkit_bird idleassetsd docker_raw orbstack ollama_models lmstudio_models claude_vm_bundles \
   xcode_derived xcode_archives xcode_devicesupport coresimulator sim_runtimes homebrew_cache huggingface_cache \
   npm_cache pnpm_store yarn_cache pip_cache uv_cache gobuild_cache cargo_registry gradle_cache m2_repo \

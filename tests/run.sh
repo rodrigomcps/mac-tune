@@ -52,13 +52,15 @@ live() {
   # on a real Mac the write must have used F_FULLFSYNC and the read must have bypassed the cache
   "$BASH" bin/mac-tune compare "$out/bench.json" "$out/bench.json" > "$out/compare.txt" || { rm -rf "$out"; return 1; }
   cat "$out/compare.txt"
+  "$BASH" bin/mac-tune check --since "$out/bench.json" --out "$out/check" || { rm -rf "$out"; return 1; }
+  test -s "$out/check/share.svg" && test -s "$out/check/report.html" || { rm -rf "$out"; return 1; }
   grep -q "SSD Seq Write (F_FULLFSYNC)" "$out/compare.txt" && grep -q "SSD Seq Read (uncached)" "$out/compare.txt" \
     || { rm -rf "$out"; return 1; }
   rm -rf "$out"
 }
 
 step "syntax" syntax
-step "python unit tests (benchmark.py + power.py)" python3 -B -m unittest discover -s tests -p "test_*.py"
+step "python unit tests" python3 -B -m unittest discover -s tests -p "test_*.py"
 step "audit.sh" "$BASH" tests/test_audit.sh
 step "bin/mac-tune CLI" "$BASH" tests/test_cli.sh
 step "battery --apply-safe / --undo" "$BASH" tests/test_battery_apply.sh

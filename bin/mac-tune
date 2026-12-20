@@ -21,6 +21,7 @@ version() { head -n 1 "$APP_DIR/VERSION" 2>/dev/null || echo "unknown"; }
 usage() {
   cat <<'EOF'
 Usage: mac-tune <command> [options]        read-only Mac forensics; nothing changes unless you ask
+  check     [--open] [--since SNAPSHOT]   local health report and shareable storage card
   audit     [--json] [--fast] [--deep] [--strict] [--min-size MB]   what filled your disk
   battery   [options]   sleep/battery drain forensics (alias: power)
   benchmark [--out FILE] [--size-mb N]    measure SSD, CPU and memory
@@ -178,6 +179,7 @@ report() {
 CMD="${1:-help}"
 [ $# -gt 0 ] && shift
 case "$CMD" in
+  check) run_py check.py "$@" ;;
   audit) exec "$SH" "$SCRIPTS/audit.sh" "$@" ;;
   battery | power) run_py power.py "$@" ;;
   benchmark) run_py benchmark.py "$@" ;;
@@ -195,7 +197,7 @@ case "$CMD" in
       case "$1" in
         help | -h | --help) usage ;;
         compare) compare_usage ;;
-        audit | battery | power | benchmark | guard | archive | doctor | report) exec "$0" "$1" --help ;;
+        check | audit | battery | power | benchmark | guard | archive | doctor | report) exec "$0" "$1" --help ;;
         *) die_usage "unknown command: $1" ;;
       esac
     else

@@ -1,22 +1,57 @@
 # mac-tune
 
-**Why does your Mac's battery die in your bag? What ate "System Data"? `mac-tune` tells you in 60 seconds — read-only, with the exact fix and the exact undo for each.**
+**Find out what's filling your MacBook and why it loses battery with the lid closed.** See how much space you get back after a cleanup, including what changed in Claude Code, Codex and Cursor.
 
-<p>
-  <a href="https://github.com/rodrigomcps/mac-tune/releases/latest"><img src="https://img.shields.io/github/v/release/rodrigomcps/mac-tune?sort=semver&color=2ea043" alt="Latest Release"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/macOS-15%20%26%2026%20CI%20(12%2B)-555555?logo=apple" alt="Tested on macOS 15 and 26, Intel and Apple Silicon">
-  <img src="https://img.shields.io/badge/dependencies-zero%20(bash%203.2%20%2B%20stdlib%20python3)-1f6feb.svg" alt="Zero Dependencies">
-  <a href="./SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-AGENTS.md%20%2B%20SKILL.md-8957e5.svg" alt="Agent Skill"></a>
-</p>
+[![Example from one M4 Air after cleanup, archiving and a restart. 0.42 GB free before, 117.71 GB after.](assets/storage-card.svg)](benchmarks/case-study-m4-air.json)
 
-```bash
-brew install rodrigomcps/tap/mac-tune
-mac-tune battery   # read-only: DarkWake storms, wattage draw, sync overlaps & reversible fixes
-mac-tune audit     # read-only: what filled System Data (explicitly reports skipped FDA checks)
+On this 256 GB MacBook Air M4, we moved old files to another drive, cleared logs and caches, then restarted. [See the breakdown](#what-changed-on-one-macbook-air-m4). The check itself never deletes files.
+
+## Try it on your Mac
+
+Paste this once in Terminal with [Homebrew](https://brew.sh) installed. It opens a private report in your browser.
+
+```sh
+brew install rodrigomcps/tap/mac-tune && mac-tune check --open
 ```
 
-*(Without Homebrew: `git clone https://github.com/rodrigomcps/mac-tune.git && cd mac-tune && ./bin/mac-tune battery`.)*
+Already installed? Run `mac-tune check --open`. For the example above without scanning your Mac, use `mac-tune check --demo --open`.
+
+**Prefer to ask your AI agent?** Paste this into Claude Code, Codex or Cursor with Terminal access on your Mac.
+
+> Use https://github.com/rodrigomcps/mac-tune to check my Mac. Show me what's using disk space, including AI tools, and what might drain the battery overnight. Ask before changing anything. After any cleanup, show me the measured difference, the storage card and my private report.
+
+[Install the reusable skill](#with-an-ai-agent) · [All commands](#commands-and-reference) · [Safety](#safety) · [MIT license](LICENSE)
+
+## Read your results
+
+- **Storage.** Review large folders, including agent caches, logs and installed versions. Some files are still in use. Folder size alone cannot tell you how much you can remove.
+- **Battery.** Check how much charge the Mac lost while asleep. Run `mac-tune battery` to investigate wake-ups, syncing apps and settings.
+- **Speed.** Look for swap use and a full disk. For repeatable CPU and SSD measurements, use `mac-tune benchmark`.
+
+Each check saves a new folder under `~/Library/Application Support/mac-tune/Reports`. Keep the report and snapshot private. Share only the storage card (`share.svg` or **Save card as PNG**). It contains no paths, usernames or app names. The CLI runs locally without telemetry. Your AI provider may process what you send it.
+
+To compare after a cleanup, use the snapshot path printed by the first check on the same Mac. An agent can handle this step for you.
+
+```sh
+mac-tune check --since "/path/to/snapshot.json" --open
+```
+
+<details>
+<summary>Requirements and installation without Homebrew</summary>
+
+macOS 12 or later, Bash 3.2 and Python 3.8+. Works on Apple Silicon and Intel. You can install Python with the Xcode Command Line Tools.
+
+```sh
+git clone https://github.com/rodrigomcps/mac-tune.git
+cd mac-tune && ./bin/mac-tune check --open
+```
+
+</details>
+
+## What changed on one MacBook Air M4
+
+<details>
+<summary>Battery investigation and storage measurements</summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/battery-dark.svg">
@@ -24,19 +59,9 @@ mac-tune audit     # read-only: what filled System Data (explicitly reports skip
   <img alt="Terminal output of mac-tune battery on a real MacBook Air M4 fixture: 13.6 W live draw, 102 DarkWakes vs 17 user wakes (6.0x critical), SMC.OutboxNotEmpty wifibt wakes, Syncthing 113% CPU + fileproviderd 80% CPU overlap on the same folder, and battery-only pmset -b fixes each paired with an undo command." src="./assets/battery-light.svg" width="100%">
 </picture>
 
-[What it checks](#what-it-checks) · [Real M4 Air forensics](#real-m4-air-forensics) · [Safety](#safety) · [With an AI agent](#with-an-ai-agent) · [When to use something else](#when-to-use-something-else) · [Commands & FAQ](#commands-and-reference)
-
-## What it checks
-
-- **Battery & sleep drain (`mac-tune battery`)**: measures live battery wattage (`AppleSmartBattery` V×I), battery health & cycles, DarkWake vs user-wake ratio (`pmset -g stats`), top wake reasons (`wifibt SMC.OutboxNotEmpty`, `rtc/Maintenance`, `corespeechd`), battery drain `%/h` asleep vs awake, sleep-blocking assertions, risky battery-only `pmset -b` settings (`powernap`, `proximitywake`, `displaysleep`, `tcpkeepalive`), and **cloud-sync overlaps** (e.g., Syncthing + iCloud Drive watching the same folder). Prints exact `-b` fixes with `# undo:` lines; opt-in `sudo mac-tune battery --apply-safe` backs up prior values, verifies post-write, supports `--undo latest`, and never auto-disables `tcpkeepalive` or touches `hibernatemode`.
-- **Disk & "System Data" (`mac-tune audit`)**: read-only scan of 33 known macOS leak & bloat targets (`uarpd/assets`, `CloudKit/com.apple.bird`, Aerial wallpapers `idleassetsd`, Photos Spotlight stuck journals, unrotated Homebrew logs, `/private/var/root/.Trash`, Docker/OrbStack/Ollama/LM Studio/Hugging Face, Xcode/CoreSimulator, npm/pnpm/yarn/pip/uv/go/cargo/gradle/m2, and large SQLite `VACUUM` candidates). Probes Full Disk Access explicitly so unreadable targets are reported as `skip (needs Full Disk Access)` instead of silently showing "none detected".
-- **Honest before/after benchmarks (`mac-tune benchmark` & `mac-tune compare`)**: captures APFS free/purgeable space, swap, compressed/wired RAM, uncached SSD I/O (`F_FULLFSYNC` + `F_NOCACHE`, median of 3 rounds + min/max range), 1k-file metadata IOPS, SQLite WAL sync, 5-round single-core CPU, and battery metrics. `--compare` prints direction-aware verdicts (`better` / `worse` / `~ noise` / `insufficient data`) and percentage-point (`pp`) deltas.
-
-## Real M4 Air forensics
-
 ### 1. Battery & sleep drain diagnosis (MacBook Air M4, macOS 27.0.1)
 
-The terminal output above is generated directly by CI from the sanitized M4 fixture ([`tests/fixtures/power/m4-27.0.1/`](./tests/fixtures/power/m4-27.0.1/)). On that Mac, `mac-tune battery` surfaced three compounding causes in seconds:
+The example above is generated from the sanitized M4 fixture ([`tests/fixtures/power/m4-27.0.1/`](./tests/fixtures/power/m4-27.0.1/)). On that Mac, `mac-tune battery` identified three leads to investigate:
 
 1. **6.0× DarkWake ratio** (`102 DarkWakes` vs `17 user wakes`) driven by `SMC.OutboxNotEmpty wifibt` and `rtc/Maintenance` while `powernap=1` and `tcpkeepalive=1` were active on battery.
 2. **Cloud-sync overlap storm**: `syncthing` (`113% CPU`, 56 h cumulative CPU) and `fileproviderd` (`80% CPU`, 31 h cumulative CPU) fighting over the same iCloud Drive directory, accompanied by a **15 GB** `~/Library/Caches/CloudKit/com.apple.bird` cache and a **924 MB** Syncthing index DB.
@@ -46,7 +71,7 @@ The terminal output above is generated directly by CI from the sanitized M4 fixt
 
 ### 2. Disk & swap recovery (same MacBook Air M4, 256 GB SSD)
 
-Starting from **0.42 GB free** and **2,463.6 MB swap**, one audited session and a clean reboot recovered **+117.3 GB** free APFS space and brought swap to **0.0 MB**, without touching a single browser cookie or login. Every number traces to [`benchmarks/case-study-m4-air.json`](./benchmarks/case-study-m4-air.json) (sanitized from three `benchmark.py` runs).
+Starting from **0.42 GB free** and **2,463.6 MB swap**, cleanup, archiving and a reboot recovered **+117.3 GB** free APFS space and brought swap to **0.0 MB**, without touching a single browser cookie or login. Every number traces to [`benchmarks/case-study-m4-air.json`](./benchmarks/case-study-m4-air.json) (sanitized from three `benchmark.py` runs).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
@@ -94,6 +119,8 @@ Starting from **0.42 GB free** and **2,463.6 MB swap**, one audited session and 
 
 </details>
 
+</details>
+
 ## Safety
 
 `mac-tune` makes **zero network calls**, sends **zero telemetry**, has **zero third-party dependencies** (macOS Bash 3.2 + Python 3.8+ stdlib), and is read-only by default ([SECURITY.md](./SECURITY.md)).
@@ -118,7 +145,8 @@ npx skills add rodrigomcps/mac-tune
 
 Or open the repo in your coding agent and ask: *"Follow AGENTS.md to run read-only mac-tune battery and audit diagnostics, explain the root causes with sizes/wattage, ask me before any Tier 2 action, and verify with mac-tune compare."*
 
-## When to use something else
+<details>
+<summary>Other Mac tools for specific jobs</summary>
 
 `mac-tune` is not an all-in-one GUI cleaner. Use the right tool for the job — and run `mac-tune` first when you want to know *why*:
 
@@ -130,6 +158,8 @@ Or open the repo in your coding agent and ask: *"Follow AGENTS.md to run read-on
 - **Want a visual treemap of disk folders** → [DaisyDisk](https://daisydiskapp.com/), [GrandPerspective](https://grandperspectiv.sourceforge.net/), or [`dust`](https://github.com/bootandy/dust)
 - **Want read-only forensics (*why* your battery dies in sleep and *what* filled System Data), reversible fixes, an OS-leak regression guard, and agent-safe rules** → **`mac-tune`**
 
+</details>
+
 ## Commands and reference
 
 <details>
@@ -137,6 +167,7 @@ Or open the repo in your coding agent and ask: *"Follow AGENTS.md to run read-on
 
 | Command | Writes | sudo | Output |
 | :--- | :--- | :---: | :--- |
+| `mac-tune check [--open] [--since SNAPSHOT \| --demo] [--out NEW_DIR]` | new report folder | no | HTML, share card, JSON snapshot |
 | `mac-tune battery [--json] [--hours N] [--sample N]` | nothing | no | wattage, DarkWake ratio, drain %/h, sync overlap, reversible FIX block |
 | `sudo mac-tune battery --apply-safe [--yes]` | `/Library/Application Support/mac-tune/pmset-backup-*.tsv`; sets Tier 1 `-b` flags only | yes | verified changes + exact `--undo` command |
 | `sudo mac-tune battery --undo FILE\|latest` | restores prior `-b` flags from backup | yes | restored keys |
@@ -149,7 +180,7 @@ Or open the repo in your coding agent and ask: *"Follow AGENTS.md to run read-on
 | `mac-tune archive pack SRC DEST [LABEL]` | `DEST/LABEL.tar.{zst,gz}`, `~/Documents/archive-index-LABEL.txt` (never deletes `SRC`) | no | `Verified OK` byte-for-byte count + Spotlight index path |
 | `mac-tune archive search QUERY` | nothing | no | up to 50 matching archived paths |
 | `mac-tune doctor [--json]` | nothing | no | OS, Python, FDA, SIP, zstd, guard, Homebrew & battery check |
-| `mac-tune report [--fast]` | nothing | no | scrubbed Markdown report (`doctor` + `battery` + `audit`) ready for issues |
+| `mac-tune report [--fast]` | nothing | no | Markdown diagnostics for review before sharing |
 
 *All underlying scripts (`scripts/power.py`, `scripts/audit.sh`, `scripts/benchmark.py`, `scripts/guard.sh`, `scripts/archive-offload.sh`) remain directly runnable without Homebrew.*
 
@@ -200,9 +231,10 @@ mac-tune archive search "invoice"
 mac-tune/
 ├── bin/mac-tune                  # Unified Bash 3.2 CLI dispatcher
 ├── scripts/
+│   ├── check.py + check.html     # Private report and share card
 │   ├── power.py                  # Battery wattage, DarkWake, sleep drain & sync-overlap forensics
 │   ├── audit.sh                  # Read-only System Data & leak audit (FDA-aware, --json, --strict)
-│   ├── paths.tsv                 # Shared 33-target leak & bloat registry
+│   ├── paths.tsv                 # Storage checks and thresholds
 │   ├── benchmark.py              # APFS, memory, uncached SSD I/O, SQLite, CPU & power benchmark
 │   ├── guard.sh                  # Optional root LaunchDaemon leak regression guard
 │   └── archive-offload.sh        # Byte-for-byte verified zstd/gzip cold-data offload + Spotlight index
@@ -222,7 +254,7 @@ Run `bash tests/run.sh` on macOS or Linux (`--live` adds a read-only smoke run o
 
 ## Contributing
 
-The highest-value contributions are:
+If mac-tune helped, [star the project](https://github.com/rodrigomcps/mac-tune) or share a result. Remove personal data before posting diagnostics.
 1. A real **[Battery & Sleep Drain Report](https://github.com/rodrigomcps/mac-tune/issues/new?template=battery_report.yml)** (paste `mac-tune report` or `mac-tune battery`, especially before/after fixing a DarkWake storm).
 2. A **[macOS Leak Report](https://github.com/rodrigomcps/mac-tune/issues/new?template=leak_report.yml)** with exact path and proof that clearing it is safe.
 3. A **[Benchmark Submission](https://github.com/rodrigomcps/mac-tune/issues/new?template=benchmark_submission.yml)** from another Mac (especially Intel or M1–M3/M5).

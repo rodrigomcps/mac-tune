@@ -1,31 +1,12 @@
 ---
 name: mac-tune
-description: Read-only macOS forensics for battery sleep drain (DarkWake storms, Power Nap, tcpkeepalive, cloud-sync overlap), System Data disk leaks, swap thrashing, and verified before/after benchmarks on Intel and Apple Silicon without breaking cookies, logins, or apps.
+description: Check a MacBook for low storage, Claude Code, Codex or Cursor caches, slowdowns and overnight battery drain. Give the user a local report and a storage card with measured before and after results.
 ---
 
-# mac-tune Skill
+# mac-tune
 
-Use this skill whenever the user asks why their Mac battery is dying in sleep or draining fast unplugged, why their MacBook gets hot in a bag, why "System Data" is huge, how to free disk space safely, fix slowness or swap thrashing, investigate runaway macOS daemons or leaks, compact bloated SQLite databases, archive cold folders, or benchmark a Mac before and after optimization.
-
-## Workflow
-
-1. **Read `AGENTS.md`** in the repository root and follow its 7 safety invariants and 4-phase protocol strictly.
-2. **Baseline first (read-only)**:
-   ```bash
-   mac-tune battery --json > /tmp/mactune-battery-before.json
-   mac-tune benchmark --out /tmp/mactune-before.json
-   mac-tune audit
-   ```
-   *(Without installing: `python3 scripts/power.py`, `python3 scripts/benchmark.py`, `bash scripts/audit.sh`.)*
-3. **Adapt to the machine** (Intel vs Apple Silicon, laptop vs desktop, macOS version, SSD size, RAM/swap pressure, Full Disk Access status).
-4. **Execute Tier 1 safe wins** (system disk leaks, unrotated logs, root Trash, mounted DMGs, regenerable caches). Never delete browser cookies, logins, Keychains, or personal files without consent. Never silently change power settings or sync topology.
-5. **Propose Tier 2 ask-first wins** with exact sizes or trade-offs:
-   - Battery/sleep fixes: show the reversible `pmset -b` FIX block with `# undo:` lines (`mac-tune battery --apply-safe` only applies Tier 1 `powernap`/`proximitywake`/`displaysleep` with automatic backup; `tcpkeepalive 0` always requires explicit user consent because it pauses Find My / push during sleep).
-   - Disk wins: CloudKit `com.apple.bird` (only after verifying `brctl status` is idle), Aerial wallpapers (`idleassetsd`), Docker/OrbStack/Ollama, unused apps/SDKs, offline SQLite `VACUUM`, `mac-tune archive pack`, and login items.
-6. **Verify & guard**:
-   ```bash
-   mac-tune benchmark --out /tmp/mactune-after.json
-   mac-tune compare /tmp/mactune-before.json /tmp/mactune-after.json
-   mac-tune guard --dry-run
-   ```
-   Offer `sudo mac-tune guard --install` if runaway OS/Homebrew leaks were detected, recommend a clean reboot if swap exceeded 1 GB, and re-check `mac-tune battery --hours 48` after 24–48 h of normal unplugged use to verify sleep-drain reduction.
+1. Work locally on the user's Mac. Prefer an installed `mac-tune` 2.1 or later or use `./bin/mac-tune` from the official repository. Installing this skill alone does not install the CLI. If needed, offer `brew install rodrigomcps/tap/mac-tune`. Never use the demo as a live result.
+2. Run `mac-tune check` once. Keep its snapshot path for this session. Read the local JSON, summarize the biggest storage findings, swap and available sleep data in the user's language. For causes, use `mac-tune battery` and `mac-tune audit --fast`. Mention skipped checks. Keep raw logs, paths and snapshots private.
+3. For a check alone, stop after presenting results. Before cleanup, read the repository's [AGENTS.md](https://github.com/rodrigomcps/mac-tune/blob/main/AGENTS.md), explain the proposed items and ask permission. If the playbook is unavailable, stay read-only. Never remove agent sessions, projects, credentials, active versions or whole agent directories. Review AI logs and caches individually with the app closed. Never silently change power settings, install a guard or restart.
+4. After approved changes, run `mac-tune check --since "/actual/path/to/snapshot.json"` with the first snapshot from this Mac. Report the measured change, what was moved or deleted, what remains and any restart. Folder sizes are estimates. Avoid speed claims without repeatable benchmarks. Recheck sleep after a separate day with enough unplugged sleep.
+5. Give a short chat summary, attach the latest `share.svg` if supported, and link the private `report.html` locally. Otherwise tell the user where to open them. The report can save a PNG. Never publish or upload files on the user's behalf without their permission.

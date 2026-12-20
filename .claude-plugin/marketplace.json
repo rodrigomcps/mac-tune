@@ -5,8 +5,8 @@
     "url": "https://github.com/rodrigomcps"
   },
   "metadata": {
-    "description": "Read-only macOS forensics for battery sleep drain, DarkWake storms, System Data leaks, and verified before/after benchmarks.",
-    "version": "2.0.0"
+    "description": "Find what fills your Mac and drains its battery. Get a local report and a storage card you can share.",
+    "version": "2.1.0"
   },
   "plugins": [
     {

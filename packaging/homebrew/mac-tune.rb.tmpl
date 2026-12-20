@@ -1,7 +1,7 @@
 # Template for rodrigomcps/homebrew-tap Formula/mac-tune.rb.
 # Fill in the version and the source tarball sha256, then delete these two comment lines.
 class MacTune < Formula
-  desc "Read-only Mac forensics: what filled System Data and what drains your battery"
+  desc "Check Mac storage, AI tool caches and battery drain with local reports"
   homepage "https://github.com/rodrigomcps/mac-tune"
   url "https://github.com/rodrigomcps/mac-tune/archive/refs/tags/v__VERSION__.tar.gz"
   sha256 "__SHA256__"
@@ -12,7 +12,7 @@ class MacTune < Formula
   uses_from_macos "python", since: :catalina
 
   def install
-    libexec.install "bin", "scripts", "VERSION", "AGENTS.md", "SKILL.md"
+    libexec.install "bin", "scripts", "benchmarks", "VERSION", "AGENTS.md", "SKILL.md"
     bin.install_symlink libexec/"bin/mac-tune"
   end
 
@@ -20,5 +20,7 @@ class MacTune < Formula
     assert_match version.to_s, shell_output("#{bin}/mac-tune --version")
     system bin/"mac-tune", "doctor", "--json"
     system bin/"mac-tune", "compare", "--help"
+    system bin/"mac-tune", "check", "--demo", "--out", "demo"
+    assert_path_exists testpath/"demo/report.html"
   end
 end

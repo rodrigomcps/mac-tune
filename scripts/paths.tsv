@@ -9,6 +9,11 @@ cloudkit_bird	2	1024	user	no	no	~/Library/Caches/CloudKit/com.apple.bird	iCloud 
 idleassetsd	2	1024	system	no	no	/Library/Application Support/com.apple.idleassetsd/Customer	aerial wallpaper/screensaver videos; turn off dynamic aerials (they return if re-enabled)
 docker_raw	2	2048	user	no	no	~/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw	Docker disk image (allocated size); docker system df, docker system prune
 orbstack	2	2048	user	no	no	~/.orbstack	OrbStack data; orb prune or OrbStack settings
+claude_debug	2	100	user	no	no	~/.claude/debug	Claude Code debug logs. Review old logs only after quitting Claude Code
+claude_versions	2	500	user	no	no	~/.local/share/claude/versions	Claude Code binaries. Includes the running version, leave updates to Claude
+codex_logs	2	100	user	no	no	~/.codex/log	Codex logs. Review old logs only after quitting Codex
+codex_cache	2	100	user	no	no	~/.codex/cache	Codex cache. Review with Codex closed, preserve session data
+cursor_cache	2	100	user	no	no	~/Library/Application Support/Cursor/Cache	Cursor web cache. Review with Cursor closed, preserve workspace data
 ollama_models	2	2048	user	no	no	~/.ollama/models	Ollama models; ollama list, ollama rm MODEL
 lmstudio_models	2	2048	user	no	no	~/.lmstudio/models	LM Studio models; remove unused models in LM Studio
 claude_vm_bundles	2	1024	user	no	no	~/Library/Application Support/Claude/vm_bundles	Claude desktop VM bundles; remove from the app when unused

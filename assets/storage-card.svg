@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="444" viewBox="0 0 1152 444">
+<title>117.29 GB more free</title>
+<rect width="1152" height="444" rx="32" fill="#0e1929"/>
+<g fill="#eaf3ff" font-family="Helvetica Neue,Arial,sans-serif" font-size="32">
+<path d="M60 66h16l10-25 16 42 10-17h19" fill="none" stroke="#65e5bd" stroke-width="6" stroke-linejoin="round"/>
+<text x="149" y="74" font-weight="bold">mac-tune</text>
+<text x="1088" y="73" text-anchor="end" font-size="24" fill="#afc1d9">github.com/rodrigomcps/mac-tune</text>
+<text x="58" y="165" font-size="64" font-weight="bold">117.29 GB more free</text>
+<text x="60" y="247">Before</text><rect x="226" y="223" width="594" height="24" rx="8" fill="#28384d"/><rect x="226" y="223" width="1.02" height="24" rx="8" fill="#92acc8"/><text x="1088" y="247" text-anchor="end">0.42 GB</text><text x="60" y="323">After</text><rect x="226" y="299" width="594" height="24" rx="8" fill="#28384d"/><rect x="226" y="299" width="285.26" height="24" rx="8" fill="#65e5bd"/><text x="1088" y="323" text-anchor="end">117.71 GB</text>
+<text x="60" y="398" font-size="26" fill="#afc1d9">M4 Air example  /  Cleanup, archiving and restart</text>
+</g></svg>

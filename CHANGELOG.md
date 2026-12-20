@@ -2,6 +2,11 @@
 
 All notable changes to `mac-tune` are documented here.
 
+## [2.1.0] - 2026-12-20
+
+- Run `mac-tune check --open` for a local report, a storage card and a snapshot. Compare later with `--since`. Try the M4 Air example with `--demo`.
+- Review Claude Code versions and debug logs, Codex logs and cache, and the Cursor browser cache. These folders are excluded from automatic cleanup.
+
 ## [2.0.0] - 2026-12-13
 
 ### Added

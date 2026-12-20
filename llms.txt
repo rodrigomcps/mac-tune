@@ -11,6 +11,8 @@
 
 ## Core Commands
 
+- Start with `mac-tune check`. Summarize findings in chat, ask before changes and run `mac-tune check --since "/path/to/snapshot.json"` afterwards. Attach share.svg and link report.html locally. Never publish the snapshot or report.
+
 - `mac-tune battery [--json] [--hours 24] [--sample 3]`: Read-only battery wattage, health, DarkWake/UserWake ratio, top wake causes, sleep/awake %/h drain, sleep-blocking assertions, risky battery `pmset` settings, cloud-sync overlap detection, and reversible `pmset -b` fix commands.
 - `mac-tune battery --apply-safe [--yes]`: Opt-in, root-required application of Tier 1 battery-only `pmset -b` settings (`powernap`, `proximitywake`, `displaysleep`) with automatic backup, post-write verification, and `--undo FILE|latest`. Never auto-disables `tcpkeepalive` or touches `hibernatemode`.
 - `mac-tune audit [--json] [--fast] [--deep] [--strict]`: Read-only System Data & leak audit with explicit Full Disk Access probe (never hides EPERM as "none detected"), sorted findings by Tier and size, and elapsed timing.

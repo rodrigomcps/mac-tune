@@ -4,13 +4,15 @@ You are diagnosing and optimizing a user's Mac safely, measurably, and adaptivel
 
 ---
 
+Start with `mac-tune check` (or `./bin/mac-tune check` in a clone). For a report only, stop after summarizing the findings. After approved changes run `mac-tune check --since "/actual/path/to/snapshot.json"` with the original snapshot. Give the user a short summary in chat, the latest `share.svg` and a local link to `report.html`. Keep snapshots and reports private. Never remove AI sessions, project data, credentials, active binaries or entire agent folders. Ask before any cleanup.
+
 ## 1. Strict Safety Invariants (Never Violate)
 
 1. **Zero Broken Auth / Sessions**: NEVER delete browser `Cookies`, `Local Storage`, `Login Data`, `Sessions`, `IndexedDB`, `~/Library/Keychains`, `~/.ssh`, `~/.gnupg`, or cloud-sync tokens.
 2. **Zero Silent Data Loss**: NEVER delete files in `~/Desktop`, `~/Documents`, `~/Downloads`, `~/Pictures`, `~/Movies`, or project repos without **explicit user approval**. A folder the user approved for offload may be deleted only after a `mac-tune archive pack` (`scripts/archive-offload.sh pack`) run that ended in `Verified OK` (archive integrity, entry count, and every file compared with the source byte for byte), and only if nothing has written to the folder since. `Archive OK` without that comparison is not enough. The one exception inside `~/Pictures` is the Photos Spotlight journal `.../SpotlightKnowledgeEvents/index.V2/journals/*/cs_pc_c`, a search index macOS rebuilds, which is Tier 1.
 3. **Zero Live Database Corruption**: NEVER run `sqlite3 ... VACUUM` while the owning app is running. Always quit the app cleanly, confirm `pgrep` returns empty, back up or verify `PRAGMA integrity_check` returns `ok`, then relaunch.
 4. **Zero SIP / System Tampering**: NEVER disable System Integrity Protection, never delete `/System/*`, and never install kernel extensions or third-party "RAM cleaner" daemons.
-5. **Zero Unverified Claims**: Always capture `before.json` and `after.json` using `mac-tune benchmark` (`scripts/benchmark.py`) and report real deltas with verdicts. Never report single-run SSD speed deltas that fall inside run-to-run noise.
+5. **Zero Unverified Claims**: For performance claims, capture `before.json` and `after.json` using `mac-tune benchmark` (`scripts/benchmark.py`) and report real deltas with verdicts. Never report single-run SSD speed deltas that fall inside run-to-run noise.
 6. **Zero Silent Power Changes**: Power settings may change ONLY through `mac-tune battery --apply-safe` (which writes a backup, verifies, and prints an undo command) or an explicit user-approved `pmset -b` command. Always scope changes to `-b` (battery profile only), NEVER disable `tcpkeepalive` without explicit user consent (trade-off: disables Find My and push notifications while asleep), and NEVER modify `hibernatemode` on Apple Silicon.
 7. **Zero Sync-Topology Changes**: Report cloud-sync overlaps (e.g., Syncthing + iCloud Drive watching the same folder) with CPU and cache evidence; NEVER pause, reconfigure, or move a user's sync folder silently. NEVER delete `~/Library/Caches/CloudKit/com.apple.bird` without first verifying `brctl status` shows no pending uploads/downloads and getting user confirmation.
 
@@ -38,18 +40,19 @@ Inspect the output of `mac-tune audit` and `mac-tune battery` and adapt your str
 ## 3. Four-Phase Execution Protocol
 
 ### Phase 1 — Baseline & Forensics (Read-Only)
-Run read-only diagnostics before touching a single byte:
+For a full optimization, use a unique private work directory and keep it for the comparison:
 ```bash
-mac-tune battery --json > /tmp/mactune-battery-before.json
-mac-tune benchmark --out /tmp/mactune-before.json
+work="$(mktemp -d)" || exit 1
+mac-tune battery --json > "$work/battery-before.json"
+mac-tune benchmark --out "$work/before.json"
 mac-tune audit
 ```
 *(If running from a clone without Homebrew, substitute `python3 scripts/power.py`, `python3 scripts/benchmark.py`, and `bash scripts/audit.sh`.)*
 
 Present a concise 5–10 line diagnosis to the user highlighting: battery wattage / DarkWake ratio / sleep drain culprits, top System Data offenders, skipped FDA checks, swap pressure, and CPU/sync storms.
 
-### Phase 2 — Tier 1: Safe, Regenerable Disk Wins (Zero Risk)
-Execute only what `audit` actually flagged as significant:
+### Phase 2 — Tier 1: Review disk cleanup candidates
+After approval, execute only what `audit` actually flagged as significant:
 - **Known OS Leaks**:
   - `/private/var/db/accessoryupdater/uarpd/assets` (> 512 MB): clear contents + `killall -HUP uarpassetmanagerd accessoryupdaterd`.
   - Photos Spotlight stuck journals (`.../SpotlightKnowledgeEvents/index.V2/journals/*/cs_pc_c` > 1 GB): stop `spotlightknowledged.importer` & `spotlightknowledged.updater`, remove `cs_pc_c`.
@@ -78,8 +81,8 @@ Always ask concise confirmation before changing user-facing settings or data, li
 ### Phase 4 — Verify, Guard & Reboot Guidance
 1. Re-run benchmark and print the direction-aware Markdown diff:
    ```bash
-   mac-tune benchmark --out /tmp/mactune-after.json
-   mac-tune compare /tmp/mactune-before.json /tmp/mactune-after.json
+   mac-tune benchmark --out "$work/after.json"
+   mac-tune compare "$work/before.json" "$work/after.json"
    ```
 2. If an OS/Homebrew leak was found (`uarpd`, Photos Spotlight, unrotated logs), preview `mac-tune guard --dry-run` and offer to install the lightweight guard (`sudo mac-tune guard --install`).
 3. If swap was > 1 GB or APFS had < 5% free space before cleanup, advise **one clean reboot** to flush encrypted swap and release APFS purgeable blocks.

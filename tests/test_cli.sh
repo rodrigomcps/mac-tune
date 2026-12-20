@@ -26,9 +26,9 @@ for h in "" help --help -h; do
   check "mac-tune ${h:-(no args)} exits 0" [ $? -eq 0 ]
   has "mac-tune ${h:-(no args)} shows usage" "$OUT" "Usage: mac-tune"
 done
-check "help is 12 lines" [ "$("$CLI" help | wc -l | tr -d ' ')" -eq 12 ]
+check "help is 13 lines" [ "$("$CLI" help | wc -l | tr -d ' ')" -eq 13 ]
 HELP="$("$CLI" help)"
-for c in audit battery benchmark compare guard archive doctor report --version; do
+for c in check audit battery benchmark compare guard archive doctor report --version; do
   has "help lists $c" "$HELP" "$c"
 done
 
@@ -46,7 +46,7 @@ check "doctor with an unknown flag exits 2" [ $? -eq 2 ]
 check "audit with an unknown flag exits 2" [ $? -eq 2 ]
 
 echo "subcommand help"
-for c in audit guard archive compare doctor report; do
+for c in check audit guard archive compare doctor report; do
   check "mac-tune $c --help exits 0" "$CLI" "$c" --help
   check "mac-tune help $c exits 0" "$CLI" help "$c"
 done
@@ -128,7 +128,7 @@ check "relative invocation from the symlink folder" [ $? -eq 0 ]
 echo "formula template"
 F="packaging/homebrew/mac-tune.rb.tmpl"
 check "formula template exists" [ -f "$F" ]
-for s in __VERSION__ __SHA256__ 'libexec.install "bin", "scripts", "VERSION", "AGENTS.md", "SKILL.md"' 'bin.install_symlink libexec/"bin/mac-tune"'; do
+for s in __VERSION__ __SHA256__ 'libexec.install "bin", "scripts", "benchmarks", "VERSION", "AGENTS.md", "SKILL.md"' 'bin.install_symlink libexec/"bin/mac-tune"'; do
   check "formula template has $s" grep -qF "$s" "$F"
 done
 
