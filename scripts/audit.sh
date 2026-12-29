@@ -2,6 +2,8 @@
 # Read-only macOS disk forensics: what filled System Data, sorted by size, with the next step for each.
 # It never changes or deletes anything. Bash 3.2 compatible (the /bin/bash that ships with macOS).
 set -uo pipefail
+# Apple's Command Line Tools Python saves bytecode under ~/Library/Caches. The audit writes no files.
+export PYTHONDONTWRITEBYTECODE=1
 
 usage() {
   cat <<EOF
