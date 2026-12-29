@@ -20,6 +20,10 @@ cursor_cache	2	100	user	no	no	~/Library/Application Support/Cursor/Cache	Cursor 
 ollama_models	2	2048	user	no	no	~/.ollama/models	Ollama models; ollama list, ollama rm MODEL
 lmstudio_models	2	2048	user	no	no	~/.lmstudio/models	LM Studio models; remove unused models in LM Studio
 claude_vm_bundles	2	1024	user	no	no	~/Library/Application Support/Claude/vm_bundles	Claude desktop VM bundles; remove from the app when unused
+claude_desktop_cache	2	100	user	no	no	~/Library/Application Support/Claude/Cache*	Claude desktop web cache. Review with Claude closed, the app rebuilds it
+claude_desktop_code	2	300	user	no	no	~/Library/Application Support/Claude/claude-code	Claude Code copy bundled with Claude desktop. Includes the version in use, leave updates to the app
+claude_desktop_code_vm	2	300	user	no	no	~/Library/Application Support/Claude/claude-code-vm	Claude Code copy for the Claude desktop virtual machine. Includes the version in use, leave updates to the app
+claude_desktop_logs	2	100	user	no	no	~/Library/Logs/Claude	Claude desktop and MCP server logs. Review old logs only after quitting Claude
 xcode_derived	1	1024	user	no	no	~/Library/Developer/Xcode/DerivedData	Xcode build cache (regenerates); Xcode > Settings > Locations or remove the folder
 xcode_archives	2	1024	user	no	no	~/Library/Developer/Xcode/Archives	Xcode archives (may hold dSYMs you need); Organizer > Archives
 xcode_devicesupport	1	1024	user	no	no	~/Library/Developer/Xcode/iOS DeviceSupport	iOS DeviceSupport symbols (regenerate on next connect); remove old versions

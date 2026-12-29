@@ -4,6 +4,7 @@ All notable changes to `mac-tune` are documented here.
 
 ## [Unreleased]
 
+- Report the Claude desktop web cache, its bundled copies of Claude Code and its logs. The cache row covers both `Cache` and `Cache.noindex`, the folder current versions use. These are review-only (#15).
 - Fix `mac-tune audit` leaving Python bytecode in `~/Library/Caches/com.apple.python` on Macs that use Apple's Command Line Tools Python. The audit writes no files again.
 - Report Claude Code session history (`~/.claude/projects`) and checkpoints (`~/.claude/file-history`), and Codex session history (`~/.codex/sessions`). These are review-only: deleting them removes `/resume` and `/rewind` history.
 - Install as a Codex plugin with `codex plugin marketplace add rodrigomcps/mac-tune`. A portable `plugin.json` (Agent Plugins 1.0.0) describes the plugin for Codex and other hosts; the Claude Code marketplace keeps working.
